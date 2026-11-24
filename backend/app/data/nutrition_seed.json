@@ -1,0 +1,583 @@
+{
+  "aloo_gobi": {
+    "canonical_name": "aloo_gobi",
+    "display_name_en": "Aloo Gobi (potato & cauliflower sabzi)",
+    "display_name_ur": "آلو گوبھی",
+    "aliases": [],
+    "kcal_per_100g": 102,
+    "source_name": "Recipe estimate derived from Food Composition Table for Pakistan (FAO-hosted PDF)",
+    "source_reference": "https://www.fao.org/fileadmin/templates/food_composition/documents/regional/Book_Food_Composition_Table_for_Pakistan_.pdf ; calculated from visually verified FAO Pakistan (Revised 2001) rows: row 48 p.14 (Cauliflower 27), row 71 p.18 (Potato 83), row 70 p.18 (Onion 44), row 63 p.16 (Tomato 21), row 179 p.36 (Sunflower oil 900). Recipe assumption (640g cooked yield): 300g Cauliflower / Phool Gobhi (row 48) (27 kcal/100g), 250g Potato / Alu (row 71) (83 kcal/100g), 80g Onion (row 70) (44 kcal/100g), 80g Tomato (row 63) (21 kcal/100g), 35g Sunflower oil (row 179) (900 kcal/100g) -> 655.5 kcal / 640g = 102 kcal/100g.",
+    "notes": [
+      "Documented recipe estimate: 102 kcal per 100 g cooked edible aloo gobi (potato & cauliflower sabzi).",
+      "Recipe assumption (640g cooked yield): 300g Cauliflower / Phool Gobhi (row 48) (27 kcal/100g), 250g Potato / Alu (row 71) (83 kcal/100g), 80g Onion (row 70) (44 kcal/100g), 80g Tomato (row 63) (21 kcal/100g), 35g Sunflower oil (row 179) (900 kcal/100g) -> 655.5 kcal / 640g = 102 kcal/100g.",
+      "The cooked edible weight in grams is supplied by the user. No standard piece weight, predefined serving size or image-derived weight is assumed.",
+      "This result is an estimate based on the supplied weight and published nutrition data. Actual calories may differ due to recipe, oil/ghee, and measurement variation."
+    ]
+  },
+  "aloo_gosht": {
+    "canonical_name": "aloo_gosht",
+    "display_name_en": "Aloo Gosht (potato meat curry)",
+    "display_name_ur": "آلو گوشت",
+    "aliases": [],
+    "kcal_per_100g": 120,
+    "source_name": "Food Composition Table for Pakistan (FAO-hosted PDF)",
+    "source_reference": "https://www.fao.org/fileadmin/templates/food_composition/documents/regional/Book_Food_Composition_Table_for_Pakistan_.pdf#page=55 ; printed page 49, Traditional Foods, item 3: Alu Ghosht (Potato Meat Curry; Appendix-3, printed page 54), Food Energy 120 K.cal per 100 g edible portion. Visually verified 2026-11-23.",
+    "notes": [
+      "Published nutrition value: 120 kcal per 100 g edible aloo gosht (potato meat curry).",
+      "The cooked edible weight in grams is supplied by the user. No standard piece weight, predefined serving size or image-derived weight is assumed.",
+      "This result is an estimate based on the supplied weight and published nutrition data. Actual calories may differ due to recipe, oil/ghee, and measurement variation."
+    ]
+  },
+  "bhindi": {
+    "canonical_name": "bhindi",
+    "display_name_en": "Bhindi Masala (spiced okra sabzi)",
+    "display_name_ur": "بھنڈی",
+    "aliases": [
+      "bhindi_masala"
+    ],
+    "kcal_per_100g": 109,
+    "source_name": "Recipe estimate derived from Food Composition Table for Pakistan (FAO-hosted PDF)",
+    "source_reference": "https://www.fao.org/fileadmin/templates/food_composition/documents/regional/Book_Food_Composition_Table_for_Pakistan_.pdf ; calculated from visually verified FAO Pakistan (Revised 2001) rows: row 52 p.14 (Bhindi 35), row 70 p.18 (Onion 44), row 63 p.16 (Tomato 21), row 179 p.36 (Sunflower oil 900). Recipe assumption (580g cooked yield): 400g Lady Finger / Bhindi (row 52) (35 kcal/100g), 150g Onion (row 70) (44 kcal/100g), 100g Tomato (row 63) (21 kcal/100g), 45g Sunflower oil (row 179) (900 kcal/100g) -> 632.0 kcal / 580g = 109 kcal/100g.",
+    "notes": [
+      "Documented recipe estimate: 109 kcal per 100 g cooked edible bhindi masala (spiced okra sabzi).",
+      "Recipe assumption (580g cooked yield): 400g Lady Finger / Bhindi (row 52) (35 kcal/100g), 150g Onion (row 70) (44 kcal/100g), 100g Tomato (row 63) (21 kcal/100g), 45g Sunflower oil (row 179) (900 kcal/100g) -> 632.0 kcal / 580g = 109 kcal/100g.",
+      "The cooked edible weight in grams is supplied by the user. No standard piece weight, predefined serving size or image-derived weight is assumed.",
+      "This result is an estimate based on the supplied weight and published nutrition data. Actual calories may differ due to recipe, oil/ghee, and measurement variation."
+    ]
+  },
+  "biryani": {
+    "canonical_name": "biryani",
+    "display_name_en": "Biryani (spiced rice with meat)",
+    "display_name_ur": "بریانی",
+    "aliases": [
+      "chicken_biryani"
+    ],
+    "kcal_per_100g": 197,
+    "source_name": "Food Composition Table for Pakistan (FAO-hosted PDF)",
+    "source_reference": "https://www.fao.org/fileadmin/templates/food_composition/documents/regional/Book_Food_Composition_Table_for_Pakistan_.pdf#page=57 ; printed page 51, Traditional Foods, item 13: Biryani (Rice with Meat; Appendix-13, printed page 59: chicken, rice, onion, tomato, potato, ghee/oil), Food Energy 197 K.cal per 100 g edible portion. Visually verified 2026-11-23.",
+    "notes": [
+      "Published nutrition value: 197 kcal per 100 g edible biryani (spiced rice with meat).",
+      "The cooked edible weight in grams is supplied by the user. No standard piece weight, predefined serving size or image-derived weight is assumed.",
+      "This result is an estimate based on the supplied weight and published nutrition data. Actual calories may differ due to recipe, oil/ghee, and measurement variation."
+    ]
+  },
+  "chai_tea": {
+    "canonical_name": "chai_tea",
+    "display_name_en": "Pakistani Chai (sweetened milk tea)",
+    "display_name_ur": "چائے",
+    "aliases": [
+      "chai",
+      "tea"
+    ],
+    "kcal_per_100g": 69,
+    "source_name": "Recipe estimate derived from Food Composition Table for Pakistan (FAO-hosted PDF)",
+    "source_reference": "https://www.fao.org/fileadmin/templates/food_composition/documents/regional/Book_Food_Composition_Table_for_Pakistan_.pdf ; calculated from visually verified FAO Pakistan (Revised 2001) rows: row 133 p.28 (Buffalo milk 105), row 185 p.38 (Sugar white 390). Recipe assumption (250g cooked yield): 120g Milk Buffalo Fluid whole (row 133) (105 kcal/100g), 12g Sugar white (row 185) (390 kcal/100g) -> 172.8 kcal / 250g = 69 kcal/100g.",
+    "notes": [
+      "Documented recipe estimate: 69 kcal per 100 g cooked edible pakistani chai (sweetened milk tea).",
+      "Recipe assumption (250g cooked yield): 120g Milk Buffalo Fluid whole (row 133) (105 kcal/100g), 12g Sugar white (row 185) (390 kcal/100g) -> 172.8 kcal / 250g = 69 kcal/100g.",
+      "The cooked edible weight in grams is supplied by the user. No standard piece weight, predefined serving size or image-derived weight is assumed.",
+      "This result is an estimate based on the supplied weight and published nutrition data. Actual calories may differ due to recipe, oil/ghee, and measurement variation.",
+      "Assumes 50/50 whole milk and water with ~2.5 tsp sugar per 250g cup; unsweetened or low-milk chai is lower."
+    ]
+  },
+  "chana_chaat": {
+    "canonical_name": "chana_chaat",
+    "display_name_en": "Chana Chaat (spiced chickpea salad)",
+    "display_name_ur": "چنا چاٹ",
+    "aliases": [],
+    "kcal_per_100g": 115,
+    "source_name": "Recipe estimate derived from Food Composition Table for Pakistan (FAO-hosted PDF)",
+    "source_reference": "https://www.fao.org/fileadmin/templates/food_composition/documents/regional/Book_Food_Composition_Table_for_Pakistan_.pdf ; calculated from visually verified FAO Pakistan (Revised 2001) rows: row 27 p.10 (Chickpea Cooked 187), row 71 p.18 (Potato 83), row 70 p.18 (Onion 44), row 63 p.16 (Tomato 21), row 130 p.28 (Curd/Dahi 52). Recipe assumption (550g cooked yield): 250g Chickpea Cooked (row 27) (187 kcal/100g), 100g Potato (row 71) (83 kcal/100g), 60g Onion (row 70) (44 kcal/100g), 60g Tomato (row 63) (21 kcal/100g), 80g Curd / Dahi (row 130) (52 kcal/100g) -> 631.1 kcal / 550g = 115 kcal/100g.",
+    "notes": [
+      "Documented recipe estimate: 115 kcal per 100 g cooked edible chana chaat (spiced chickpea salad).",
+      "Recipe assumption (550g cooked yield): 250g Chickpea Cooked (row 27) (187 kcal/100g), 100g Potato (row 71) (83 kcal/100g), 60g Onion (row 70) (44 kcal/100g), 60g Tomato (row 63) (21 kcal/100g), 80g Curd / Dahi (row 130) (52 kcal/100g) -> 631.1 kcal / 550g = 115 kcal/100g.",
+      "The cooked edible weight in grams is supplied by the user. No standard piece weight, predefined serving size or image-derived weight is assumed.",
+      "This result is an estimate based on the supplied weight and published nutrition data. Actual calories may differ due to recipe, oil/ghee, and measurement variation.",
+      "Fried papri or sweet tamarind chutney toppings are not included."
+    ]
+  },
+  "chana_masala": {
+    "canonical_name": "chana_masala",
+    "display_name_en": "Chana Masala (spiced chickpea curry)",
+    "display_name_ur": "چنا مصالحہ",
+    "aliases": [],
+    "kcal_per_100g": 159,
+    "source_name": "Recipe estimate derived from Food Composition Table for Pakistan (FAO-hosted PDF)",
+    "source_reference": "https://www.fao.org/fileadmin/templates/food_composition/documents/regional/Book_Food_Composition_Table_for_Pakistan_.pdf ; calculated from visually verified FAO Pakistan (Revised 2001) rows: row 27 p.10 (Chickpea Cooked 187), row 70 p.18 (Onion 44), row 63 p.16 (Tomato 21), row 179 p.36 (Sunflower oil 900). Recipe assumption (650g cooked yield): 350g Chickpea Cooked (row 27) (187 kcal/100g), 100g Onion (row 70) (44 kcal/100g), 100g Tomato (row 63) (21 kcal/100g), 35g Sunflower oil (row 179) (900 kcal/100g) -> 1034.5 kcal / 650g = 159 kcal/100g.",
+    "notes": [
+      "Documented recipe estimate: 159 kcal per 100 g cooked edible chana masala (spiced chickpea curry).",
+      "Recipe assumption (650g cooked yield): 350g Chickpea Cooked (row 27) (187 kcal/100g), 100g Onion (row 70) (44 kcal/100g), 100g Tomato (row 63) (21 kcal/100g), 35g Sunflower oil (row 179) (900 kcal/100g) -> 1034.5 kcal / 650g = 159 kcal/100g.",
+      "The cooked edible weight in grams is supplied by the user. No standard piece weight, predefined serving size or image-derived weight is assumed.",
+      "This result is an estimate based on the supplied weight and published nutrition data. Actual calories may differ due to recipe, oil/ghee, and measurement variation."
+    ]
+  },
+  "chapati": {
+    "canonical_name": "chapati",
+    "display_name_en": "Chapati (wheat bread)",
+    "display_name_ur": "چپاتی",
+    "aliases": [
+      "roti"
+    ],
+    "kcal_per_100g": 259,
+    "source_name": "Food Composition Table for Pakistan (FAO-hosted PDF)",
+    "source_reference": "https://www.fao.org/fileadmin/templates/food_composition/documents/regional/Book_Food_Composition_Table_for_Pakistan_.pdf#page=15 ; printed page 8, Composition of Food, A) Cereal and cereal products, row 19: Wheat Bread / Chapati, Food Energy 259 K.cal per 100 g edible portion. Visually verified 2026-10-18.",
+    "notes": [
+      "Published nutrition value: 259 kcal per 100 g edible chapati.",
+      "The separate Traditional Foods chapati record on printed page 48 (PDF page 54) lists 282 kcal per 100 g. It is not averaged or combined with the selected cereal-table record.",
+      "The cooked edible weight in grams is supplied by the user. No standard piece weight, predefined serving size or image-derived weight is assumed.",
+      "This result is an estimate based on the supplied weight and published nutrition value. Actual calories may differ due to recipe and measurement variation.",
+      "Use for plain wheat chapati only. Added oil, ghee, butter, fillings, accompaniments and other preparations are not covered. No automatic adjustments are made."
+    ]
+  },
+  "chapli_kebab": {
+    "canonical_name": "chapli_kebab",
+    "display_name_en": "Chapli Kebab",
+    "display_name_ur": "چپلی کباب",
+    "aliases": [
+      "chapal_kabab"
+    ],
+    "kcal_per_100g": 134,
+    "source_name": "Food Composition Table for Pakistan (FAO-hosted PDF)",
+    "source_reference": "https://www.fao.org/fileadmin/templates/food_composition/documents/regional/Book_Food_Composition_Table_for_Pakistan_.pdf#page=56 ; printed page 50, Traditional Foods, item 8: Chapal Kabab (Appendix-8, printed page 57), Food Energy 134 K.cal per 100 g edible portion. Visually verified 2026-11-23.",
+    "notes": [
+      "Published nutrition value: 134 kcal per 100 g edible chapli kebab.",
+      "The cooked edible weight in grams is supplied by the user. No standard piece weight, predefined serving size or image-derived weight is assumed.",
+      "This result is an estimate based on the supplied weight and published nutrition data. Actual calories may differ due to recipe, oil/ghee, and measurement variation."
+    ]
+  },
+  "chicken_roast": {
+    "canonical_name": "chicken_roast",
+    "display_name_en": "Chicken Roast (spiced roasted chicken)",
+    "display_name_ur": "چکن روسٹ",
+    "aliases": [],
+    "kcal_per_100g": 232,
+    "source_name": "Recipe estimate derived from Food Composition Table for Pakistan (FAO-hosted PDF)",
+    "source_reference": "https://www.fao.org/fileadmin/templates/food_composition/documents/regional/Book_Food_Composition_Table_for_Pakistan_.pdf ; calculated from visually verified FAO Pakistan (Revised 2001) rows: row 146 p.30 (Chicken meat 187), row 179 p.36 (Sunflower oil 900), row 130 p.28 (Curd/Dahi 52). Recipe assumption (490g cooked yield): 500g Chicken meat (row 146) (187 kcal/100g), 20g Sunflower oil (row 179) (900 kcal/100g), 40g Curd / Dahi (row 130) (52 kcal/100g) -> 1135.8 kcal / 490g = 232 kcal/100g.",
+    "notes": [
+      "Documented recipe estimate: 232 kcal per 100 g cooked edible chicken roast (spiced roasted chicken).",
+      "Recipe assumption (490g cooked yield): 500g Chicken meat (row 146) (187 kcal/100g), 20g Sunflower oil (row 179) (900 kcal/100g), 40g Curd / Dahi (row 130) (52 kcal/100g) -> 1135.8 kcal / 490g = 232 kcal/100g.",
+      "The cooked edible weight in grams is supplied by the user. No standard piece weight, predefined serving size or image-derived weight is assumed.",
+      "This result is an estimate based on the supplied weight and published nutrition data. Actual calories may differ due to recipe, oil/ghee, and measurement variation.",
+      "Applies to edible roasted meat weight (excluding bones); deep-fried broast/chargha is higher."
+    ]
+  },
+  "chicken_tikka": {
+    "canonical_name": "chicken_tikka",
+    "display_name_en": "Chicken Tikka (charcoal-grilled spiced chicken)",
+    "display_name_ur": "چکن تکہ",
+    "aliases": [],
+    "kcal_per_100g": 214,
+    "source_name": "Recipe estimate derived from Food Composition Table for Pakistan (FAO-hosted PDF)",
+    "source_reference": "https://www.fao.org/fileadmin/templates/food_composition/documents/regional/Book_Food_Composition_Table_for_Pakistan_.pdf ; calculated from visually verified FAO Pakistan (Revised 2001) rows: row 146 p.30 (Chicken meat 187), row 130 p.28 (Curd/Dahi 52), row 179 p.36 (Sunflower oil 900). Recipe assumption (520g cooked yield): 500g Chicken meat (row 146) (187 kcal/100g), 80g Curd / Dahi (row 130) (52 kcal/100g), 15g Sunflower oil (row 179) (900 kcal/100g) -> 1111.6 kcal / 520g = 214 kcal/100g.",
+    "notes": [
+      "Documented recipe estimate: 214 kcal per 100 g cooked edible chicken tikka (charcoal-grilled spiced chicken).",
+      "Recipe assumption (520g cooked yield): 500g Chicken meat (row 146) (187 kcal/100g), 80g Curd / Dahi (row 130) (52 kcal/100g), 15g Sunflower oil (row 179) (900 kcal/100g) -> 1111.6 kcal / 520g = 214 kcal/100g.",
+      "The cooked edible weight in grams is supplied by the user. No standard piece weight, predefined serving size or image-derived weight is assumed.",
+      "This result is an estimate based on the supplied weight and published nutrition data. Actual calories may differ due to recipe, oil/ghee, and measurement variation.",
+      "Applies to edible meat weight (excluding bones)."
+    ]
+  },
+  "dal_tadka": {
+    "canonical_name": "dal_tadka",
+    "display_name_en": "Dal Tadka (tempered lentil curry)",
+    "display_name_ur": "دال تڑکا",
+    "aliases": [
+      "daal_tadka",
+      "dal"
+    ],
+    "kcal_per_100g": 96,
+    "source_name": "Food Composition Table for Pakistan (FAO-hosted PDF)",
+    "source_reference": "https://www.fao.org/fileadmin/templates/food_composition/documents/regional/Book_Food_Composition_Table_for_Pakistan_.pdf#page=55 ; printed page 49, Traditional Foods, item 2: Daal Masoor Curry (Appendix-2, printed page 54: masoor lentils tempered with garlic and cumin in ghee/oil), Food Energy 96 K.cal per 100 g edible portion. Visually verified 2026-11-23.",
+    "notes": [
+      "Published nutrition value: 96 kcal per 100 g edible dal tadka (tempered lentil curry).",
+      "The cooked edible weight in grams is supplied by the user. No standard piece weight, predefined serving size or image-derived weight is assumed.",
+      "This result is an estimate based on the supplied weight and published nutrition data. Actual calories may differ due to recipe, oil/ghee, and measurement variation."
+    ]
+  },
+  "fish": {
+    "canonical_name": "fish",
+    "display_name_en": "Fried Fish (Machli)",
+    "display_name_ur": "تلی ہوئی مچھلی",
+    "aliases": [
+      "fried_fish",
+      "machli"
+    ],
+    "kcal_per_100g": 237,
+    "source_name": "Food Composition Table for Pakistan (FAO-hosted PDF)",
+    "source_reference": "https://www.fao.org/fileadmin/templates/food_composition/documents/regional/Book_Food_Composition_Table_for_Pakistan_.pdf#page=57 ; printed page 51, Traditional Foods, item 11: Machli (Fried Fish; Appendix-11, printed page 58), Food Energy 237 K.cal per 100 g edible portion. Visually verified 2026-11-23.",
+    "notes": [
+      "Published nutrition value: 237 kcal per 100 g edible fried fish (machli).",
+      "The cooked edible weight in grams is supplied by the user. No standard piece weight, predefined serving size or image-derived weight is assumed.",
+      "This result is an estimate based on the supplied weight and published nutrition data. Actual calories may differ due to recipe, oil/ghee, and measurement variation.",
+      "Applies to spiced pan/deep-fried Pakistani fish; grilled or baked fish is lower in calories."
+    ]
+  },
+  "gajar_ka_halwa": {
+    "canonical_name": "gajar_ka_halwa",
+    "display_name_en": "Gajar ka Halwa (carrot dessert)",
+    "display_name_ur": "گاجر کا حلوہ",
+    "aliases": [
+      "gajar_halwa"
+    ],
+    "kcal_per_100g": 410,
+    "source_name": "Food Composition Table for Pakistan (FAO-hosted PDF)",
+    "source_reference": "https://www.fao.org/fileadmin/templates/food_composition/documents/regional/Book_Food_Composition_Table_for_Pakistan_.pdf#page=58 ; printed page 52, Traditional Foods, item 17: Halwa Gajjar (Appendix-17, printed page 60: red carrots, milk, sugar, ghee, nuts), Food Energy 410 K.cal per 100 g edible portion. Visually verified 2026-11-23.",
+    "notes": [
+      "Published nutrition value: 410 kcal per 100 g edible gajar ka halwa (carrot dessert).",
+      "The cooked edible weight in grams is supplied by the user. No standard piece weight, predefined serving size or image-derived weight is assumed.",
+      "This result is an estimate based on the supplied weight and published nutrition data. Actual calories may differ due to recipe, oil/ghee, and measurement variation."
+    ]
+  },
+  "gulab_jamun": {
+    "canonical_name": "gulab_jamun",
+    "display_name_en": "Gulab Jamun (fried milk-solid dumplings in syrup)",
+    "display_name_ur": "گلاب جامن",
+    "aliases": [],
+    "kcal_per_100g": 327,
+    "source_name": "Recipe estimate derived from Food Composition Table for Pakistan (FAO-hosted PDF)",
+    "source_reference": "https://www.fao.org/fileadmin/templates/food_composition/documents/regional/Book_Food_Composition_Table_for_Pakistan_.pdf ; calculated from visually verified FAO Pakistan (Revised 2001) rows: row 191 p.38 (Koa 401), row 16 p.8 (Maida 350), row 173 p.36 (Ghee 874), row 185 p.38 (Sugar white 390). Recipe assumption (600g cooked yield): 200g Koa / whole buffalo milk solids (row 191) (401 kcal/100g), 40g Wheat flour refined / Maida (row 16) (350 kcal/100g), 45g Ghee absorbed (row 173) (874 kcal/100g), 160g Sugar white (row 185) (390 kcal/100g) -> 1959.3 kcal / 600g = 327 kcal/100g.",
+    "notes": [
+      "Documented recipe estimate: 327 kcal per 100 g cooked edible gulab jamun (fried milk-solid dumplings in syrup).",
+      "Recipe assumption (600g cooked yield): 200g Koa / whole buffalo milk solids (row 191) (401 kcal/100g), 40g Wheat flour refined / Maida (row 16) (350 kcal/100g), 45g Ghee absorbed (row 173) (874 kcal/100g), 160g Sugar white (row 185) (390 kcal/100g) -> 1959.3 kcal / 600g = 327 kcal/100g.",
+      "The cooked edible weight in grams is supplied by the user. No standard piece weight, predefined serving size or image-derived weight is assumed.",
+      "This result is an estimate based on the supplied weight and published nutrition data. Actual calories may differ due to recipe, oil/ghee, and measurement variation."
+    ]
+  },
+  "haleem": {
+    "canonical_name": "haleem",
+    "display_name_en": "Haleem (slow-cooked meat, wheat & lentil stew)",
+    "display_name_ur": "حلیم",
+    "aliases": [],
+    "kcal_per_100g": 156,
+    "source_name": "Food Composition Table for Pakistan (FAO-hosted PDF)",
+    "source_reference": "https://www.fao.org/fileadmin/templates/food_composition/documents/regional/Book_Food_Composition_Table_for_Pakistan_.pdf#page=57 ; printed page 51, Traditional Foods, item 10: Haleem (Appendix-10, printed page 58), Food Energy 156 K.cal per 100 g edible portion. Visually verified 2026-11-23.",
+    "notes": [
+      "Published nutrition value: 156 kcal per 100 g edible haleem (slow-cooked meat, wheat & lentil stew).",
+      "The cooked edible weight in grams is supplied by the user. No standard piece weight, predefined serving size or image-derived weight is assumed.",
+      "This result is an estimate based on the supplied weight and published nutrition data. Actual calories may differ due to recipe, oil/ghee, and measurement variation.",
+      "Toppings such as extra fried onions, ghee tarka, or chaat masala are not included."
+    ]
+  },
+  "halwa_puri": {
+    "canonical_name": "halwa_puri",
+    "display_name_en": "Halwa Puri (puri & suji halwa)",
+    "display_name_ur": "حلوہ پوری",
+    "aliases": [],
+    "kcal_per_100g": 315,
+    "source_name": "Recipe estimate derived from Food Composition Table for Pakistan (FAO-hosted PDF)",
+    "source_reference": "https://www.fao.org/fileadmin/templates/food_composition/documents/regional/Book_Food_Composition_Table_for_Pakistan_.pdf ; calculated from visually verified FAO Pakistan (Revised 2001) rows: row 21 p.8 (Wheat Bread/Puri 293 kcal/100g), Traditional Foods #14 p.52 (Halwa Suji 337 kcal/100g). Recipe assumption (100g cooked yield): 50g Wheat Bread / Puri (293 kcal/100g), 50g Halwa Suji (337 kcal/100g) -> 315.0 kcal / 100g = 315 kcal/100g.",
+    "notes": [
+      "Documented recipe estimate: 315 kcal per 100 g cooked edible halwa puri (puri & suji halwa).",
+      "Recipe assumption (100g cooked yield): 50g Wheat Bread / Puri (293 kcal/100g), 50g Halwa Suji (337 kcal/100g) -> 315.0 kcal / 100g = 315 kcal/100g.",
+      "The cooked edible weight in grams is supplied by the user. No standard piece weight, predefined serving size or image-derived weight is assumed.",
+      "This result is an estimate based on the supplied weight and published nutrition data. Actual calories may differ due to recipe, oil/ghee, and measurement variation.",
+      "Assumes an equal 50/50 weight split of puri and suji halwa; chana or aloo bhaji sides are not included."
+    ]
+  },
+  "jalebi": {
+    "canonical_name": "jalebi",
+    "display_name_en": "Jalebi (fried sweet in syrup)",
+    "display_name_ur": "جلیبی",
+    "aliases": [],
+    "kcal_per_100g": 395,
+    "source_name": "Food Composition Table for Pakistan (FAO-hosted PDF)",
+    "source_reference": "https://www.fao.org/fileadmin/templates/food_composition/documents/regional/Book_Food_Composition_Table_for_Pakistan_.pdf#page=45 ; printed page 38, M) Sugars, Sweets and Beverages, row 190: Jaleebe, Food Energy 395 K.cal per 100 g edible portion. Visually verified 2026-11-23.",
+    "notes": [
+      "Published nutrition value: 395 kcal per 100 g edible jalebi (fried sweet in syrup).",
+      "The cooked edible weight in grams is supplied by the user. No standard piece weight, predefined serving size or image-derived weight is assumed.",
+      "This result is an estimate based on the supplied weight and published nutrition data. Actual calories may differ due to recipe, oil/ghee, and measurement variation."
+    ]
+  },
+  "kadhi_pakora": {
+    "canonical_name": "kadhi_pakora",
+    "display_name_en": "Kadhi Pakora (yogurt-besan curry with fritters)",
+    "display_name_ur": "کڑھی پکوڑا",
+    "aliases": [
+      "kadhi_pakoda"
+    ],
+    "kcal_per_100g": 111,
+    "source_name": "Recipe estimate derived from Food Composition Table for Pakistan (FAO-hosted PDF)",
+    "source_reference": "https://www.fao.org/fileadmin/templates/food_composition/documents/regional/Book_Food_Composition_Table_for_Pakistan_.pdf ; calculated from visually verified FAO Pakistan (Revised 2001) rows: row 130 p.28 (Curd/Dahi 52), row 26 p.10 (Chickpea Raw 360), row 179 p.36 (Sunflower oil 900), row 70 p.18 (Onion 44). Recipe assumption (780g cooked yield): 250g Curd / Dahi (row 130) (52 kcal/100g), 80g Chickpea Raw / besan proxy (row 26) (360 kcal/100g), 45g Sunflower oil (row 179) (900 kcal/100g), 100g Onion (row 70) (44 kcal/100g) -> 867.0 kcal / 780g = 111 kcal/100g.",
+    "notes": [
+      "Documented recipe estimate: 111 kcal per 100 g cooked edible kadhi pakora (yogurt-besan curry with fritters).",
+      "Recipe assumption (780g cooked yield): 250g Curd / Dahi (row 130) (52 kcal/100g), 80g Chickpea Raw / besan proxy (row 26) (360 kcal/100g), 45g Sunflower oil (row 179) (900 kcal/100g), 100g Onion (row 70) (44 kcal/100g) -> 867.0 kcal / 780g = 111 kcal/100g.",
+      "The cooked edible weight in grams is supplied by the user. No standard piece weight, predefined serving size or image-derived weight is assumed.",
+      "This result is an estimate based on the supplied weight and published nutrition data. Actual calories may differ due to recipe, oil/ghee, and measurement variation.",
+      "Calorie density depends on the ratio of fried pakoras to yogurt gravy."
+    ]
+  },
+  "karahi": {
+    "canonical_name": "karahi",
+    "display_name_en": "Karahi (wok-cooked meat curry)",
+    "display_name_ur": "کڑاہی",
+    "aliases": [
+      "chicken_karahi",
+      "mutton_karahi",
+      "beef_karahi"
+    ],
+    "kcal_per_100g": 167,
+    "source_name": "Food Composition Table for Pakistan (FAO-hosted PDF)",
+    "source_reference": "https://www.fao.org/fileadmin/templates/food_composition/documents/regional/Book_Food_Composition_Table_for_Pakistan_.pdf#page=56 ; printed page 50, Traditional Foods, item 9: Chicken Curry (Appendix-9, printed page 57: 500g chicken, 100g ghee/oil, 200g onion, 200g tomato, 500ml water), Food Energy 167 K.cal per 100 g edible portion (used as Pakistani karahi baseline). Visually verified 2026-11-23.",
+    "notes": [
+      "Published nutrition value: 167 kcal per 100 g edible karahi (wok-cooked meat curry).",
+      "The cooked edible weight in grams is supplied by the user. No standard piece weight, predefined serving size or image-derived weight is assumed.",
+      "This result is an estimate based on the supplied weight and published nutrition data. Actual calories may differ due to recipe, oil/ghee, and measurement variation.",
+      "karahi is a merged visual class (chicken, mutton, or beef karahi). This baseline uses FAO Pakistan Chicken Curry (167 kcal/100g).",
+      "Mutton/beef karahi or heavy restaurant oil/butter finishes may have higher calorie density."
+    ]
+  },
+  "keema": {
+    "canonical_name": "keema",
+    "display_name_en": "Keema (spiced minced meat)",
+    "display_name_ur": "قیمہ",
+    "aliases": [],
+    "kcal_per_100g": 233,
+    "source_name": "Recipe estimate derived from Food Composition Table for Pakistan (FAO-hosted PDF)",
+    "source_reference": "https://www.fao.org/fileadmin/templates/food_composition/documents/regional/Book_Food_Composition_Table_for_Pakistan_.pdf ; calculated from visually verified FAO Pakistan (Revised 2001) rows: row 141 p.30 (Beef 244), row 179 p.36 (Sunflower oil 900), row 70 p.18 (Onion 44), row 63 p.16 (Tomato 21). Recipe assumption (720g cooked yield): 500g Beef (row 141) (244 kcal/100g), 40g Sunflower oil (row 179) (900 kcal/100g), 150g Onion (row 70) (44 kcal/100g), 150g Tomato (row 63) (21 kcal/100g) -> 1677.5 kcal / 720g = 233 kcal/100g.",
+    "notes": [
+      "Documented recipe estimate: 233 kcal per 100 g cooked edible keema (spiced minced meat).",
+      "Recipe assumption (720g cooked yield): 500g Beef (row 141) (244 kcal/100g), 40g Sunflower oil (row 179) (900 kcal/100g), 150g Onion (row 70) (44 kcal/100g), 150g Tomato (row 63) (21 kcal/100g) -> 1677.5 kcal / 720g = 233 kcal/100g.",
+      "The cooked edible weight in grams is supplied by the user. No standard piece weight, predefined serving size or image-derived weight is assumed.",
+      "This result is an estimate based on the supplied weight and published nutrition data. Actual calories may differ due to recipe, oil/ghee, and measurement variation.",
+      "Applies to plain beef keema; chicken keema is leaner and aloo/matar additions alter calorie density."
+    ]
+  },
+  "kofta": {
+    "canonical_name": "kofta",
+    "display_name_en": "Kofta (spiced meatballs in curry)",
+    "display_name_ur": "کوفتہ",
+    "aliases": [],
+    "kcal_per_100g": 152,
+    "source_name": "Food Composition Table for Pakistan (FAO-hosted PDF)",
+    "source_reference": "https://www.fao.org/fileadmin/templates/food_composition/documents/regional/Book_Food_Composition_Table_for_Pakistan_.pdf#page=55 ; printed page 49, Traditional Foods, item 5: Kofta (Meat balls; Appendix-5, printed page 55), Food Energy 152 K.cal per 100 g edible portion. Visually verified 2026-11-23.",
+    "notes": [
+      "Published nutrition value: 152 kcal per 100 g edible kofta (spiced meatballs in curry).",
+      "The cooked edible weight in grams is supplied by the user. No standard piece weight, predefined serving size or image-derived weight is assumed.",
+      "This result is an estimate based on the supplied weight and published nutrition data. Actual calories may differ due to recipe, oil/ghee, and measurement variation."
+    ]
+  },
+  "korma": {
+    "canonical_name": "korma",
+    "display_name_en": "Korma (rich spiced yogurt meat curry)",
+    "display_name_ur": "قورمہ",
+    "aliases": [
+      "chicken_korma",
+      "mutton_korma",
+      "beef_korma"
+    ],
+    "kcal_per_100g": 185,
+    "source_name": "Recipe estimate derived from Food Composition Table for Pakistan (FAO-hosted PDF)",
+    "source_reference": "https://www.fao.org/fileadmin/templates/food_composition/documents/regional/Book_Food_Composition_Table_for_Pakistan_.pdf ; calculated from visually verified FAO Pakistan (Revised 2001) rows: Traditional Foods #9 p.50 (Chicken Curry 167), row 130 p.28 (Curd/Dahi 52), row 173 p.36 (Ghee 874). Recipe assumption (100g cooked yield): 80g Chicken Curry (FAO #9) (167 kcal/100g), 15g Curd / Dahi (row 130) (52 kcal/100g), 5g Ghee (row 173) (874 kcal/100g) -> 185.1 kcal / 100g = 185 kcal/100g.",
+    "notes": [
+      "Documented recipe estimate: 185 kcal per 100 g cooked edible korma (rich spiced yogurt meat curry).",
+      "Recipe assumption (100g cooked yield): 80g Chicken Curry (FAO #9) (167 kcal/100g), 15g Curd / Dahi (row 130) (52 kcal/100g), 5g Ghee (row 173) (874 kcal/100g) -> 185.1 kcal / 100g = 185 kcal/100g.",
+      "The cooked edible weight in grams is supplied by the user. No standard piece weight, predefined serving size or image-derived weight is assumed.",
+      "This result is an estimate based on the supplied weight and published nutrition data. Actual calories may differ due to recipe, oil/ghee, and measurement variation.",
+      "korma is a merged visual class (chicken, mutton, or beef korma). Actual calories depend on meat cut, fried onions, cream, or nut paste."
+    ]
+  },
+  "kunna": {
+    "canonical_name": "kunna",
+    "display_name_en": "Kunna (Chiniot slow-cooked mutton stew)",
+    "display_name_ur": "کنہ",
+    "aliases": [],
+    "kcal_per_100g": 157,
+    "source_name": "Recipe estimate derived from Food Composition Table for Pakistan (FAO-hosted PDF)",
+    "source_reference": "https://www.fao.org/fileadmin/templates/food_composition/documents/regional/Book_Food_Composition_Table_for_Pakistan_.pdf ; calculated from visually verified FAO Pakistan (Revised 2001) rows: row 148 p.30 (Goat meat 164), row 173 p.36 (Ghee 874), row 15 p.8 (Wheat Atta 357), row 70 p.18 (Onion 44). Recipe assumption (950g cooked yield): 500g Goat meat (row 148) (164 kcal/100g), 60g Ghee (row 173) (874 kcal/100g), 30g Wheat Whole grain flour / Atta (row 15) (357 kcal/100g), 100g Onion (row 70) (44 kcal/100g) -> 1495.5 kcal / 950g = 157 kcal/100g.",
+    "notes": [
+      "Documented recipe estimate: 157 kcal per 100 g cooked edible kunna (chiniot slow-cooked mutton stew).",
+      "Recipe assumption (950g cooked yield): 500g Goat meat (row 148) (164 kcal/100g), 60g Ghee (row 173) (874 kcal/100g), 30g Wheat Whole grain flour / Atta (row 15) (357 kcal/100g), 100g Onion (row 70) (44 kcal/100g) -> 1495.5 kcal / 950g = 157 kcal/100g.",
+      "The cooked edible weight in grams is supplied by the user. No standard piece weight, predefined serving size or image-derived weight is assumed.",
+      "This result is an estimate based on the supplied weight and published nutrition data. Actual calories may differ due to recipe, oil/ghee, and measurement variation."
+    ]
+  },
+  "malai_boti": {
+    "canonical_name": "malai_boti",
+    "display_name_en": "Chicken Malai Boti (creamy grilled chicken)",
+    "display_name_ur": "ملائی بوٹی",
+    "aliases": [],
+    "kcal_per_100g": 245,
+    "source_name": "Recipe estimate derived from Food Composition Table for Pakistan (FAO-hosted PDF)",
+    "source_reference": "https://www.fao.org/fileadmin/templates/food_composition/documents/regional/Book_Food_Composition_Table_for_Pakistan_.pdf ; calculated from visually verified FAO Pakistan (Revised 2001) rows: row 146 p.30 (Chicken meat 187), row 132 p.28 (Cream/Balai 361), row 130 p.28 (Curd/Dahi 52), row 179 p.36 (Sunflower oil 900). Recipe assumption (550g cooked yield): 500g Chicken meat (row 146) (187 kcal/100g), 80g Cream / Balai (row 132) (361 kcal/100g), 60g Curd / Dahi (row 130) (52 kcal/100g), 10g Sunflower oil (row 179) (900 kcal/100g) -> 1345.0 kcal / 550g = 245 kcal/100g.",
+    "notes": [
+      "Documented recipe estimate: 245 kcal per 100 g cooked edible chicken malai boti (creamy grilled chicken).",
+      "Recipe assumption (550g cooked yield): 500g Chicken meat (row 146) (187 kcal/100g), 80g Cream / Balai (row 132) (361 kcal/100g), 60g Curd / Dahi (row 130) (52 kcal/100g), 10g Sunflower oil (row 179) (900 kcal/100g) -> 1345.0 kcal / 550g = 245 kcal/100g.",
+      "The cooked edible weight in grams is supplied by the user. No standard piece weight, predefined serving size or image-derived weight is assumed.",
+      "This result is an estimate based on the supplied weight and published nutrition data. Actual calories may differ due to recipe, oil/ghee, and measurement variation."
+    ]
+  },
+  "mixed_sabzi": {
+    "canonical_name": "mixed_sabzi",
+    "display_name_en": "Mixed Sabzi (seasonal vegetable curry)",
+    "display_name_ur": "مکس سبزی",
+    "aliases": [],
+    "kcal_per_100g": 109,
+    "source_name": "Recipe estimate derived from Food Composition Table for Pakistan (FAO-hosted PDF)",
+    "source_reference": "https://www.fao.org/fileadmin/templates/food_composition/documents/regional/Book_Food_Composition_Table_for_Pakistan_.pdf ; calculated from visually verified FAO Pakistan (Revised 2001) rows: row 71 p.18 (Potato 83), row 66 p.18 (Carrots 37), row 48 p.14 (Cauliflower 27), row 41 p.12 (Cooked Peas 84), row 70 p.18 (Onion 44), row 179 p.36 (Sunflower oil 900). Recipe assumption (600g cooked yield): 150g Potato (row 71) (83 kcal/100g), 150g Carrots (row 66) (37 kcal/100g), 150g Cauliflower (row 48) (27 kcal/100g), 100g Pea Garden Cooked (row 41) (84 kcal/100g), 80g Onion (row 70) (44 kcal/100g), 35g Sunflower oil (row 179) (900 kcal/100g) -> 654.7 kcal / 600g = 109 kcal/100g.",
+    "notes": [
+      "Documented recipe estimate: 109 kcal per 100 g cooked edible mixed sabzi (seasonal vegetable curry).",
+      "Recipe assumption (600g cooked yield): 150g Potato (row 71) (83 kcal/100g), 150g Carrots (row 66) (37 kcal/100g), 150g Cauliflower (row 48) (27 kcal/100g), 100g Pea Garden Cooked (row 41) (84 kcal/100g), 80g Onion (row 70) (44 kcal/100g), 35g Sunflower oil (row 179) (900 kcal/100g) -> 654.7 kcal / 600g = 109 kcal/100g.",
+      "The cooked edible weight in grams is supplied by the user. No standard piece weight, predefined serving size or image-derived weight is assumed.",
+      "This result is an estimate based on the supplied weight and published nutrition data. Actual calories may differ due to recipe, oil/ghee, and measurement variation."
+    ]
+  },
+  "naan": {
+    "canonical_name": "naan",
+    "display_name_en": "Naan (tandoori flatbread)",
+    "display_name_ur": "نان",
+    "aliases": [],
+    "kcal_per_100g": 369,
+    "source_name": "Food Composition Table for Pakistan (FAO-hosted PDF)",
+    "source_reference": "https://www.fao.org/fileadmin/templates/food_composition/documents/regional/Book_Food_Composition_Table_for_Pakistan_.pdf#page=15 ; printed page 8, A) Cereal and Cereal Products, row 18: Wheat Bread / Nan, Food Energy 369 K.cal per 100 g edible portion. Visually verified 2026-11-23.",
+    "notes": [
+      "Published nutrition value: 369 kcal per 100 g edible naan (tandoori flatbread).",
+      "The cooked edible weight in grams is supplied by the user. No standard piece weight, predefined serving size or image-derived weight is assumed.",
+      "This result is an estimate based on the supplied weight and published nutrition data. Actual calories may differ due to recipe, oil/ghee, and measurement variation.",
+      "Applies to plain tandoori naan; butter, garlic, or stuffed naan will be higher in calories."
+    ]
+  },
+  "nihari": {
+    "canonical_name": "nihari",
+    "display_name_en": "Nihari (slow-cooked spiced beef stew)",
+    "display_name_ur": "نہاری",
+    "aliases": [],
+    "kcal_per_100g": 184,
+    "source_name": "Recipe estimate derived from Food Composition Table for Pakistan (FAO-hosted PDF)",
+    "source_reference": "https://www.fao.org/fileadmin/templates/food_composition/documents/regional/Book_Food_Composition_Table_for_Pakistan_.pdf ; calculated from visually verified FAO Pakistan (Revised 2001) rows: row 141 p.30 (Beef 244), row 173 p.36 (Ghee 874), row 15 p.8 (Wheat Atta 357), row 70 p.18 (Onion 44). Recipe assumption (1050g cooked yield): 500g Beef (row 141) (244 kcal/100g), 60g Ghee (row 173) (874 kcal/100g), 40g Wheat Whole grain flour / Atta (row 15) (357 kcal/100g), 100g Onion (row 70) (44 kcal/100g) -> 1931.2 kcal / 1050g = 184 kcal/100g.",
+    "notes": [
+      "Documented recipe estimate: 184 kcal per 100 g cooked edible nihari (slow-cooked spiced beef stew).",
+      "Recipe assumption (1050g cooked yield): 500g Beef (row 141) (244 kcal/100g), 60g Ghee (row 173) (874 kcal/100g), 40g Wheat Whole grain flour / Atta (row 15) (357 kcal/100g), 100g Onion (row 70) (44 kcal/100g) -> 1931.2 kcal / 1050g = 184 kcal/100g.",
+      "The cooked edible weight in grams is supplied by the user. No standard piece weight, predefined serving size or image-derived weight is assumed.",
+      "This result is an estimate based on the supplied weight and published nutrition data. Actual calories may differ due to recipe, oil/ghee, and measurement variation.",
+      "Surface oil/roghan and bone marrow fat can significantly increase actual calories."
+    ]
+  },
+  "pakode": {
+    "canonical_name": "pakode",
+    "display_name_en": "Pakode / Pakora (fried gram-flour fritters)",
+    "display_name_ur": "پکوڑے",
+    "aliases": [
+      "pakora",
+      "pakoda"
+    ],
+    "kcal_per_100g": 282,
+    "source_name": "Recipe estimate derived from Food Composition Table for Pakistan (FAO-hosted PDF)",
+    "source_reference": "https://www.fao.org/fileadmin/templates/food_composition/documents/regional/Book_Food_Composition_Table_for_Pakistan_.pdf ; calculated from visually verified FAO Pakistan (Revised 2001) rows: row 26 p.10 (Chickpea Raw 360), row 71 p.18 (Potato 83), row 70 p.18 (Onion 44), row 179 p.36 (Sunflower oil 900). Recipe assumption (490g cooked yield): 150g Chickpea Raw / besan proxy (row 26) (360 kcal/100g), 150g Potato (row 71) (83 kcal/100g), 100g Onion (row 70) (44 kcal/100g), 75g Sunflower oil absorbed (row 179) (900 kcal/100g) -> 1383.5 kcal / 490g = 282 kcal/100g.",
+    "notes": [
+      "Documented recipe estimate: 282 kcal per 100 g cooked edible pakode / pakora (fried gram-flour fritters).",
+      "Recipe assumption (490g cooked yield): 150g Chickpea Raw / besan proxy (row 26) (360 kcal/100g), 150g Potato (row 71) (83 kcal/100g), 100g Onion (row 70) (44 kcal/100g), 75g Sunflower oil absorbed (row 179) (900 kcal/100g) -> 1383.5 kcal / 490g = 282 kcal/100g.",
+      "The cooked edible weight in grams is supplied by the user. No standard piece weight, predefined serving size or image-derived weight is assumed.",
+      "This result is an estimate based on the supplied weight and published nutrition data. Actual calories may differ due to recipe, oil/ghee, and measurement variation."
+    ]
+  },
+  "paratha": {
+    "canonical_name": "paratha",
+    "display_name_en": "Paratha (pan-fried flatbread)",
+    "display_name_ur": "پراٹھا",
+    "aliases": [],
+    "kcal_per_100g": 364,
+    "source_name": "Food Composition Table for Pakistan (FAO-hosted PDF)",
+    "source_reference": "https://www.fao.org/fileadmin/templates/food_composition/documents/regional/Book_Food_Composition_Table_for_Pakistan_.pdf#page=15 ; printed page 8, A) Cereal and Cereal Products, row 20: Wheat Bread / Parata, Food Energy 364 K.cal per 100 g edible portion. Visually verified 2026-11-23.",
+    "notes": [
+      "Published nutrition value: 364 kcal per 100 g edible paratha (pan-fried flatbread).",
+      "The cooked edible weight in grams is supplied by the user. No standard piece weight, predefined serving size or image-derived weight is assumed.",
+      "This result is an estimate based on the supplied weight and published nutrition data. Actual calories may differ due to recipe, oil/ghee, and measurement variation.",
+      "Applies to plain wheat paratha; stuffed parathas (aloo, keema) or extra ghee increase calories."
+    ]
+  },
+  "paye": {
+    "canonical_name": "paye",
+    "display_name_en": "Paye (slow-cooked trotter stew)",
+    "display_name_ur": "پائے",
+    "aliases": [],
+    "kcal_per_100g": 128,
+    "source_name": "Recipe estimate derived from Food Composition Table for Pakistan (FAO-hosted PDF)",
+    "source_reference": "https://www.fao.org/fileadmin/templates/food_composition/documents/regional/Book_Food_Composition_Table_for_Pakistan_.pdf ; calculated from visually verified FAO Pakistan (Revised 2001) rows: row 148 p.30 (Goat meat 164), row 173 p.36 (Ghee 874), row 70 p.18 (Onion 44). Recipe assumption (950g cooked yield): 450g Goat meat proxy (row 148) (164 kcal/100g), 50g Ghee (row 173) (874 kcal/100g), 100g Onion (row 70) (44 kcal/100g) -> 1219.0 kcal / 950g = 128 kcal/100g.",
+    "notes": [
+      "Documented recipe estimate: 128 kcal per 100 g cooked edible paye (slow-cooked trotter stew).",
+      "Recipe assumption (950g cooked yield): 450g Goat meat proxy (row 148) (164 kcal/100g), 50g Ghee (row 173) (874 kcal/100g), 100g Onion (row 70) (44 kcal/100g) -> 1219.0 kcal / 950g = 128 kcal/100g.",
+      "The cooked edible weight in grams is supplied by the user. No standard piece weight, predefined serving size or image-derived weight is assumed.",
+      "This result is an estimate based on the supplied weight and published nutrition data. Actual calories may differ due to recipe, oil/ghee, and measurement variation.",
+      "Broth-to-meat ratio and marrow/collagen fat content vary widely across recipes."
+    ]
+  },
+  "ras_malai": {
+    "canonical_name": "ras_malai",
+    "display_name_en": "Ras Malai (milk patties in sweetened milk)",
+    "display_name_ur": "رس ملائی",
+    "aliases": [],
+    "kcal_per_100g": 212,
+    "source_name": "Recipe estimate derived from Food Composition Table for Pakistan (FAO-hosted PDF)",
+    "source_reference": "https://www.fao.org/fileadmin/templates/food_composition/documents/regional/Book_Food_Composition_Table_for_Pakistan_.pdf ; calculated from visually verified FAO Pakistan (Revised 2001) rows: row 191 p.38 (Koa 401), row 133 p.28 (Buffalo milk 105), row 185 p.38 (Sugar white 390), row 124 p.26 (Pistachio 590). Recipe assumption (770g cooked yield): 150g Koa / milk solids proxy (row 191) (401 kcal/100g), 500g Milk Buffalo Fluid whole (row 133) (105 kcal/100g), 100g Sugar white (row 185) (390 kcal/100g), 20g Pistachio (row 124) (590 kcal/100g) -> 1634.5 kcal / 770g = 212 kcal/100g.",
+    "notes": [
+      "Documented recipe estimate: 212 kcal per 100 g cooked edible ras malai (milk patties in sweetened milk).",
+      "Recipe assumption (770g cooked yield): 150g Koa / milk solids proxy (row 191) (401 kcal/100g), 500g Milk Buffalo Fluid whole (row 133) (105 kcal/100g), 100g Sugar white (row 185) (390 kcal/100g), 20g Pistachio (row 124) (590 kcal/100g) -> 1634.5 kcal / 770g = 212 kcal/100g.",
+      "The cooked edible weight in grams is supplied by the user. No standard piece weight, predefined serving size or image-derived weight is assumed.",
+      "This result is an estimate based on the supplied weight and published nutrition data. Actual calories may differ due to recipe, oil/ghee, and measurement variation."
+    ]
+  },
+  "saag": {
+    "canonical_name": "saag",
+    "display_name_en": "Sarson ka Saag (mustard greens & spinach curry)",
+    "display_name_ur": "ساگ",
+    "aliases": [],
+    "kcal_per_100g": 106,
+    "source_name": "Recipe estimate derived from Food Composition Table for Pakistan (FAO-hosted PDF)",
+    "source_reference": "https://www.fao.org/fileadmin/templates/food_composition/documents/regional/Book_Food_Composition_Table_for_Pakistan_.pdf ; calculated from visually verified FAO Pakistan (Revised 2001) rows: row 55 p.16 (Sag Sarson 55), row 62 p.16 (Palak 27), row 173 p.36 (Ghee 874), row 2 p.6 (Makai flour 276). Recipe assumption (600g cooked yield): 400g Mustard leaves / Sag Sarson (row 55) (55 kcal/100g), 200g Spinach / Palak (row 62) (27 kcal/100g), 35g Ghee (row 173) (874 kcal/100g), 20g Corn Whole grain flour / Makai (row 2) (276 kcal/100g) -> 635.1 kcal / 600g = 106 kcal/100g.",
+    "notes": [
+      "Documented recipe estimate: 106 kcal per 100 g cooked edible sarson ka saag (mustard greens & spinach curry).",
+      "Recipe assumption (600g cooked yield): 400g Mustard leaves / Sag Sarson (row 55) (55 kcal/100g), 200g Spinach / Palak (row 62) (27 kcal/100g), 35g Ghee (row 173) (874 kcal/100g), 20g Corn Whole grain flour / Makai (row 2) (276 kcal/100g) -> 635.1 kcal / 600g = 106 kcal/100g.",
+      "The cooked edible weight in grams is supplied by the user. No standard piece weight, predefined serving size or image-derived weight is assumed.",
+      "This result is an estimate based on the supplied weight and published nutrition data. Actual calories may differ due to recipe, oil/ghee, and measurement variation.",
+      "Extra butter/makkhan topping added at serving is not included."
+    ]
+  },
+  "samosa": {
+    "canonical_name": "samosa",
+    "display_name_en": "Samosa (fried savoury pastry)",
+    "display_name_ur": "سموسہ",
+    "aliases": [
+      "aloo_samosa"
+    ],
+    "kcal_per_100g": 310,
+    "source_name": "USDA FoodData Central (Survey / FNDDS)",
+    "source_reference": "https://fdc.nal.usda.gov/food-details/2708730/nutrients ; USDA FoodData Central Survey (FNDDS), FDC ID 2708730: Samosa, Energy 310 kcal per 100 g. Verified 2026-11-23.",
+    "notes": [
+      "Published nutrition value: 310 kcal per 100 g edible fried samosa.",
+      "The cooked edible weight in grams is supplied by the user. No standard piece weight, predefined serving size or image-derived weight is assumed.",
+      "This result is an estimate based on the supplied weight and published nutrition data. Actual calories may differ due to recipe, oil/ghee, and measurement variation.",
+      "Chutney or raita accompaniments are not included."
+    ]
+  },
+  "seekh_kebab": {
+    "canonical_name": "seekh_kebab",
+    "display_name_en": "Seekh Kebab (grilled minced meat skewers)",
+    "display_name_ur": "سیخ کباب",
+    "aliases": [],
+    "kcal_per_100g": 222,
+    "source_name": "Recipe estimate derived from Food Composition Table for Pakistan (FAO-hosted PDF)",
+    "source_reference": "https://www.fao.org/fileadmin/templates/food_composition/documents/regional/Book_Food_Composition_Table_for_Pakistan_.pdf ; calculated from visually verified FAO Pakistan (Revised 2001) rows: row 141 p.30 (Beef 244), row 148 p.30 (Goat meat 164), row 70 p.18 (Onion 44), row 179 p.36 (Sunflower oil 900). Recipe assumption (540g cooked yield): 250g Beef (row 141) (244 kcal/100g), 250g Goat meat (row 148) (164 kcal/100g), 100g Onion (row 70) (44 kcal/100g), 15g Sunflower oil (row 179) (900 kcal/100g) -> 1199.0 kcal / 540g = 222 kcal/100g.",
+    "notes": [
+      "Documented recipe estimate: 222 kcal per 100 g cooked edible seekh kebab (grilled minced meat skewers).",
+      "Recipe assumption (540g cooked yield): 250g Beef (row 141) (244 kcal/100g), 250g Goat meat (row 148) (164 kcal/100g), 100g Onion (row 70) (44 kcal/100g), 15g Sunflower oil (row 179) (900 kcal/100g) -> 1199.0 kcal / 540g = 222 kcal/100g.",
+      "The cooked edible weight in grams is supplied by the user. No standard piece weight, predefined serving size or image-derived weight is assumed.",
+      "This result is an estimate based on the supplied weight and published nutrition data. Actual calories may differ due to recipe, oil/ghee, and measurement variation.",
+      "Assumes mixed beef/mutton mince; chicken seekh kebab is typically lower in fat and calories."
+    ]
+  },
+  "sheermal": {
+    "canonical_name": "sheermal",
+    "display_name_en": "Sheermal (sweetened saffron milk flatbread)",
+    "display_name_ur": "شیرمال",
+    "aliases": [],
+    "kcal_per_100g": 360,
+    "source_name": "Recipe estimate derived from Food Composition Table for Pakistan (FAO-hosted PDF)",
+    "source_reference": "https://www.fao.org/fileadmin/templates/food_composition/documents/regional/Book_Food_Composition_Table_for_Pakistan_.pdf ; calculated from visually verified FAO Pakistan (Revised 2001) rows: row 16 p.8 (Maida 350), row 134 p.28 (Cow milk 66), row 185 p.38 (Sugar white 390), row 173 p.36 (Ghee 874). Recipe assumption (360g cooked yield): 250g Wheat flour refined / Maida (row 16) (350 kcal/100g), 100g Milk Cow fluid whole (row 134) (66 kcal/100g), 35g Sugar white (row 185) (390 kcal/100g), 25g Ghee (row 173) (874 kcal/100g) -> 1296.0 kcal / 360g = 360 kcal/100g.",
+    "notes": [
+      "Documented recipe estimate: 360 kcal per 100 g cooked edible sheermal (sweetened saffron milk flatbread).",
+      "Recipe assumption (360g cooked yield): 250g Wheat flour refined / Maida (row 16) (350 kcal/100g), 100g Milk Cow fluid whole (row 134) (66 kcal/100g), 35g Sugar white (row 185) (390 kcal/100g), 25g Ghee (row 173) (874 kcal/100g) -> 1296.0 kcal / 360g = 360 kcal/100g.",
+      "The cooked edible weight in grams is supplied by the user. No standard piece weight, predefined serving size or image-derived weight is assumed.",
+      "This result is an estimate based on the supplied weight and published nutrition data. Actual calories may differ due to recipe, oil/ghee, and measurement variation."
+    ]
+  }
+}
