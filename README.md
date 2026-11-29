@@ -1,4 +1,4 @@
-# Ghiza-o-Sehat (غذائیں اور صحت)
+# Ghiza-o-Sehat (غذا و صحت)
 
 **Intelligent Pakistani Diet & Wellness Assistant**
 

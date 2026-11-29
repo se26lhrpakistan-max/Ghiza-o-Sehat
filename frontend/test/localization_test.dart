@@ -28,6 +28,29 @@ class _StubAuthService implements AuthService {
   Stream<AppUser?> get authStateChanges => _controller.stream;
 
   @override
+  Stream<bool> get passwordRecoveryEvents => const Stream<bool>.empty();
+
+  @override
+  Future<void> sendPasswordReset({required String email}) async {}
+
+  @override
+  Future<AppUser> verifyRecoveryAndResetPassword({
+    required String email,
+    required String token,
+    required String newPassword,
+  }) async =>
+      user ??
+      AppUser(
+        id: 'user-1',
+        email: email,
+        displayName: 'Ayesha',
+        preferredLanguage: 'en',
+      );
+
+  @override
+  Future<void> updatePassword({required String newPassword}) async {}
+
+  @override
   Future<AppUser> signIn({
     required String email,
     required String password,
@@ -147,7 +170,7 @@ void main() {
       await tester.pumpAndSettle();
 
       // Starts in Urdu + RTL
-      expect(find.text('غذا اور صحت'), findsOneWidget);
+      expect(find.text('غذا و صحت'), findsOneWidget);
       expect(find.text('کھانا اسکین کریں'), findsOneWidget);
       expect(find.text('ہوم'), findsOneWidget);
       expect(find.text('اسکین'), findsOneWidget);

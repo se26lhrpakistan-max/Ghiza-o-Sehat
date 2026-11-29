@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import '../api_service.dart';
 import '../l10n/app_strings.dart';
 import '../services/meal_service.dart';
+import '../widgets/hover_pop.dart';
 
 class ChatScreen extends StatefulWidget {
   const ChatScreen({
@@ -468,11 +469,14 @@ class _ChatScreenState extends State<ChatScreen> {
                   ),
                 ),
                 const SizedBox(width: 8),
-                IconButton.filled(
-                  key: const Key('chatSendButton'),
-                  onPressed: _sending ? null : () => _sendMessage(),
-                  icon: const Icon(Icons.send),
-                  tooltip: s.send,
+                HoverPop(
+                  scale: 1.15,
+                  child: IconButton.filled(
+                    key: const Key('chatSendButton'),
+                    onPressed: _sending ? null : () => _sendMessage(),
+                    icon: const Icon(Icons.send),
+                    tooltip: s.send,
+                  ),
                 ),
               ],
             ),

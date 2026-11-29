@@ -6,6 +6,7 @@ import '../l10n/app_strings.dart';
 import '../services/meal_service.dart';
 import '../services/weekly_summary_service.dart';
 import '../utils/food_labels.dart';
+import '../widgets/hover_pop.dart';
 
 class WeeklySummaryScreen extends StatefulWidget {
   const WeeklySummaryScreen({
@@ -158,19 +159,22 @@ class WeeklySummaryScreenState extends State<WeeklySummaryScreen> {
                           child: Row(
                             mainAxisAlignment: MainAxisAlignment.spaceBetween,
                             children: [
-                              IconButton(
-                                key: const Key('prevWeekButton'),
-                                tooltip: s.prev7Days,
-                                icon: Icon(
-                                  isRtl
-                                      ? Icons.chevron_right
-                                      : Icons.chevron_left,
+                              HoverPop(
+                                scale: 1.15,
+                                child: IconButton(
+                                  key: const Key('prevWeekButton'),
+                                  tooltip: s.prev7Days,
+                                  icon: Icon(
+                                    isRtl
+                                        ? Icons.chevron_right
+                                        : Icons.chevron_left,
+                                  ),
+                                  onPressed: () => setState(() {
+                                    _weekOffset++;
+                                    _narrative = null;
+                                    _narrativeError = null;
+                                  }),
                                 ),
-                                onPressed: () => setState(() {
-                                  _weekOffset++;
-                                  _narrative = null;
-                                  _narrativeError = null;
-                                }),
                               ),
                               Column(
                                 children: [
@@ -192,21 +196,24 @@ class WeeklySummaryScreenState extends State<WeeklySummaryScreen> {
                                   ),
                                 ],
                               ),
-                              IconButton(
-                                key: const Key('nextWeekButton'),
-                                tooltip: s.next7Days,
-                                icon: Icon(
-                                  isRtl
-                                      ? Icons.chevron_left
-                                      : Icons.chevron_right,
+                              HoverPop(
+                                scale: 1.15,
+                                child: IconButton(
+                                  key: const Key('nextWeekButton'),
+                                  tooltip: s.next7Days,
+                                  icon: Icon(
+                                    isRtl
+                                        ? Icons.chevron_left
+                                        : Icons.chevron_right,
+                                  ),
+                                  onPressed: _weekOffset == 0
+                                      ? null
+                                      : () => setState(() {
+                                            _weekOffset--;
+                                            _narrative = null;
+                                            _narrativeError = null;
+                                          }),
                                 ),
-                                onPressed: _weekOffset == 0
-                                    ? null
-                                    : () => setState(() {
-                                          _weekOffset--;
-                                          _narrative = null;
-                                          _narrativeError = null;
-                                        }),
                               ),
                             ],
                           ),
@@ -229,14 +236,12 @@ class WeeklySummaryScreenState extends State<WeeklySummaryScreen> {
                                   s.noMealsInWindow,
                                   textAlign: TextAlign.center,
                                 ),
-                                if (widget.onScanMealTap != null) ...[
-                                  const SizedBox(height: 12),
-                                  FilledButton.icon(
-                                    onPressed: widget.onScanMealTap,
-                                    icon: const Icon(Icons.camera_alt_outlined),
-                                    label: Text(s.scanAMeal),
-                                  ),
-                                ],
+                                const SizedBox(height: 12),
+                                FilledButton.icon(
+                                  onPressed: widget.onScanMealTap ?? () {},
+                                  icon: const Icon(Icons.camera_alt_outlined),
+                                  label: const Text('Scan a Meal'),
+                                ),
                               ],
                             ),
                           ),

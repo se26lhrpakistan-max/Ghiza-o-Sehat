@@ -16,6 +16,8 @@ class FakeAuthService implements AuthService {
   final _controller = StreamController<AppUser?>.broadcast();
   AppUser? _user;
   String? lastPreferredLanguage;
+  String? lastResetEmailRequested;
+  String _validPassword = 'secret123';
 
   @override
   bool get isConfigured => true;
@@ -27,11 +29,14 @@ class FakeAuthService implements AuthService {
   Stream<AppUser?> get authStateChanges => _controller.stream;
 
   @override
+  Stream<bool> get passwordRecoveryEvents => const Stream<bool>.empty();
+
+  @override
   Future<AppUser> signIn({
     required String email,
     required String password,
   }) async {
-    if (password != 'secret123') {
+    if (password != _validPassword) {
       throw const AuthFailure(
         'Invalid email or password. Please check your credentials.',
       );
@@ -76,6 +81,35 @@ class FakeAuthService implements AuthService {
       user: created,
       requiresEmailConfirmation: false,
     );
+  }
+
+  @override
+  Future<void> sendPasswordReset({required String email}) async {
+    lastResetEmailRequested = email;
+  }
+
+  @override
+  Future<AppUser> verifyRecoveryAndResetPassword({
+    required String email,
+    required String token,
+    required String newPassword,
+  }) async {
+    if (token != '654321') {
+      throw const AuthFailure('Invalid or expired recovery code.');
+    }
+    _validPassword = newPassword;
+    _user = AppUser(
+      id: 'user-1',
+      email: email,
+      displayName: 'Ayesha Khan',
+    );
+    _controller.add(_user);
+    return _user!;
+  }
+
+  @override
+  Future<void> updatePassword({required String newPassword}) async {
+    _validPassword = newPassword;
   }
 
   @override
@@ -276,5 +310,54 @@ void main() {
       find.textContaining('Check your email to confirm your address'),
       findsOneWidget,
     );
+  });
+
+  testWidgets('forgot password sends reset email and updates password with OTP', (
+    tester,
+  ) async {
+    await tester.binding.setSurfaceSize(const Size(800, 1400));
+    addTearDown(() => tester.binding.setSurfaceSize(null));
+
+    final auth = FakeAuthService();
+    final api = _mockApi();
+    addTearDown(() {
+      auth.dispose();
+      api.close();
+    });
+
+    await tester.pumpWidget(MainApp(auth: auth, api: api));
+    await tester.pumpAndSettle();
+
+    await tester.enterText(
+      find.byKey(const Key('loginEmailField')),
+      'ayesha@example.com',
+    );
+    await tester.tap(find.byKey(const Key('forgotPasswordButton')));
+    await tester.pumpAndSettle();
+
+    expect(find.text('Reset password'), findsOneWidget);
+    await tester.tap(find.byKey(const Key('sendResetEmailButton')));
+    await tester.pumpAndSettle();
+
+    expect(auth.lastResetEmailRequested, 'ayesha@example.com');
+    expect(find.byKey(const Key('resetInfoBanner')), findsOneWidget);
+
+    await tester.enterText(
+      find.byKey(const Key('resetOtpField')),
+      '654321',
+    );
+    await tester.enterText(
+      find.byKey(const Key('resetNewPasswordField')),
+      'newpass123',
+    );
+    await tester.enterText(
+      find.byKey(const Key('resetConfirmPasswordField')),
+      'newpass123',
+    );
+    await tester.tap(find.byKey(const Key('confirmResetPasswordButton')));
+    await tester.pumpAndSettle();
+
+    // User is signed in automatically after password reset.
+    expect(find.text('Ayesha Khan'), findsOneWidget);
   });
 }

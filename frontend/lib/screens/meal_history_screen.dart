@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import '../api_service.dart';
 import '../l10n/app_language.dart';
 import '../l10n/app_strings.dart';
+import '../services/local_photo_store.dart';
 import '../services/meal_service.dart';
 import '../utils/food_labels.dart';
 import '../widgets/curry_disambiguation_card.dart';
@@ -499,27 +500,70 @@ class _MealHistoryScreenState extends State<MealHistoryScreen> {
       ),
     );
 
-    if (log.imagePath == null || log.imagePath!.isEmpty) {
-      return fallback;
+    final exactBytes = LocalMealPhotoStore.getForLog(log.id);
+    if (exactBytes != null && exactBytes.length > 100) {
+      return ClipRRect(
+        borderRadius: BorderRadius.circular(10),
+        child: Image.memory(
+          exactBytes,
+          width: 52,
+          height: 52,
+          fit: BoxFit.cover,
+          errorBuilder: (_, __, ___) => fallback,
+        ),
+      );
     }
 
-    return FutureBuilder<String?>(
-      future: _thumbnailUrlFor(log.imagePath!),
-      builder: (context, snapshot) {
-        final url = snapshot.data;
-        if (url == null || url.isEmpty) return fallback;
-        return ClipRRect(
-          borderRadius: BorderRadius.circular(10),
-          child: Image.network(
-            url,
-            width: 52,
-            height: 52,
-            fit: BoxFit.cover,
-            errorBuilder: (_, __, ___) => fallback,
-          ),
-        );
-      },
-    );
+    if (log.imagePath != null && log.imagePath!.isNotEmpty) {
+      return FutureBuilder<String?>(
+        future: _thumbnailUrlFor(log.imagePath!),
+        builder: (context, snapshot) {
+          final url = snapshot.data;
+          if (url != null && url.isNotEmpty) {
+            return ClipRRect(
+              borderRadius: BorderRadius.circular(10),
+              child: Image.network(
+                url,
+                width: 52,
+                height: 52,
+                fit: BoxFit.cover,
+                errorBuilder: (_, __, ___) => fallback,
+              ),
+            );
+          }
+          final foodBytes = LocalMealPhotoStore.getForFood(log.confirmedFood);
+          if (foodBytes != null && foodBytes.length > 100) {
+            return ClipRRect(
+              borderRadius: BorderRadius.circular(10),
+              child: Image.memory(
+                foodBytes,
+                width: 52,
+                height: 52,
+                fit: BoxFit.cover,
+                errorBuilder: (_, __, ___) => fallback,
+              ),
+            );
+          }
+          return fallback;
+        },
+      );
+    }
+
+    final foodBytes = LocalMealPhotoStore.getForFood(log.confirmedFood);
+    if (foodBytes != null && foodBytes.length > 100) {
+      return ClipRRect(
+        borderRadius: BorderRadius.circular(10),
+        child: Image.memory(
+          foodBytes,
+          width: 52,
+          height: 52,
+          fit: BoxFit.cover,
+          errorBuilder: (_, __, ___) => fallback,
+        ),
+      );
+    }
+
+    return fallback;
   }
 }
 

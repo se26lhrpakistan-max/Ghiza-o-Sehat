@@ -47,6 +47,12 @@ class PortionGuideWidget extends StatelessWidget {
           PortionOption(label: pick('2 Chapatis (~100g)', '2 چپاتیاں (~100 گرام)', '2 Chapatiyan (~100g)'), grams: 100),
         ];
       case 'naan':
+        return [
+          PortionOption(label: pick('Half Naan (~60g)', 'آدھا نان (~60 گرام)', 'Aadha Naan (~60g)'), grams: 60),
+          PortionOption(label: pick('Small Naan (~80g)', 'چھوٹا نان (~80 گرام)', 'Chota Naan (~80g)'), grams: 80),
+          PortionOption(label: pick('Medium Naan (~120g)', 'درمیانہ نان (~120 گرام)', 'Darmiyana Naan (~120g)'), grams: 120),
+          PortionOption(label: pick('Large Naan (~160g)', 'بڑا نان (~160 گرام)', 'Bara Naan (~160g)'), grams: 160),
+        ];
       case 'paratha':
       case 'sheermal':
         return [

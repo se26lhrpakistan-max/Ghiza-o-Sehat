@@ -39,6 +39,24 @@ class _LoginScreenState extends State<LoginScreen> {
     super.dispose();
   }
 
+  Future<void> _openForgotPassword() async {
+    FocusScope.of(context).unfocus();
+    final updatedUser = await showDialog<AppUser?>(
+      context: context,
+      builder: (_) => _ForgotPasswordDialog(
+        auth: widget.auth,
+        initialEmail: _emailController.text.trim(),
+      ),
+    );
+    if (!mounted) return;
+    if (updatedUser != null) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text(context.l10n.passwordUpdatedSuccess)),
+      );
+      widget.onSignedIn(updatedUser);
+    }
+  }
+
   Future<void> _submit() async {
     FocusScope.of(context).unfocus();
     setState(() => _error = null);
@@ -294,7 +312,15 @@ class _LoginScreenState extends State<LoginScreen> {
                                 return null;
                               },
                             ),
-                            const SizedBox(height: 24),
+                            Align(
+                              alignment: AlignmentDirectional.centerEnd,
+                              child: TextButton(
+                                key: const Key('forgotPasswordButton'),
+                                onPressed: _busy ? null : _openForgotPassword,
+                                child: Text(s.forgotPassword),
+                              ),
+                            ),
+                            const SizedBox(height: 12),
                             FilledButton(
                               key: const Key('loginSubmitButton'),
                               onPressed: _busy ? null : _submit,
@@ -338,6 +364,324 @@ class _LoginScreenState extends State<LoginScreen> {
           ),
         ),
       ),
+    );
+  }
+}
+
+class _ForgotPasswordDialog extends StatefulWidget {
+  const _ForgotPasswordDialog({
+    required this.auth,
+    this.initialEmail = '',
+  });
+
+  final AuthService auth;
+  final String initialEmail;
+
+  @override
+  State<_ForgotPasswordDialog> createState() => _ForgotPasswordDialogState();
+}
+
+class _ForgotPasswordDialogState extends State<_ForgotPasswordDialog> {
+  final _formKey = GlobalKey<FormState>();
+  late final TextEditingController _emailController =
+      TextEditingController(text: widget.initialEmail);
+  final _otpController = TextEditingController();
+  final _newPasswordController = TextEditingController();
+  final _confirmPasswordController = TextEditingController();
+
+  static final _emailPattern = RegExp(r'^[^@\s]+@[^@\s]+\.[^@\s]+$');
+
+  bool _codeSent = false;
+  bool _busy = false;
+  bool _obscureNew = true;
+  bool _obscureConfirm = true;
+  String? _error;
+  String? _info;
+
+  @override
+  void dispose() {
+    _emailController.dispose();
+    _otpController.dispose();
+    _newPasswordController.dispose();
+    _confirmPasswordController.dispose();
+    super.dispose();
+  }
+
+  Future<void> _sendResetEmail() async {
+    setState(() {
+      _error = null;
+      _info = null;
+    });
+    final email = _emailController.text.trim();
+    if (email.isEmpty) {
+      setState(() => _error = context.l10n.enterEmailError);
+      return;
+    }
+    if (!_emailPattern.hasMatch(email)) {
+      setState(() => _error = context.l10n.validEmailError);
+      return;
+    }
+
+    setState(() => _busy = true);
+    try {
+      await widget.auth.sendPasswordReset(email: email);
+      if (mounted) {
+        setState(() {
+          _codeSent = true;
+          _info = context.l10n.resetEmailSent;
+        });
+      }
+    } catch (error) {
+      if (mounted) {
+        setState(
+          () => _error = error is AuthFailure
+              ? error.message
+              : 'Could not send reset email. Please try again.',
+        );
+      }
+    } finally {
+      if (mounted) setState(() => _busy = false);
+    }
+  }
+
+  Future<void> _resetPassword() async {
+    setState(() => _error = null);
+    if (!(_formKey.currentState?.validate() ?? false)) return;
+
+    setState(() => _busy = true);
+    try {
+      final user = await widget.auth.verifyRecoveryAndResetPassword(
+        email: _emailController.text.trim(),
+        token: _otpController.text.trim(),
+        newPassword: _newPasswordController.text,
+      );
+      if (mounted) {
+        Navigator.of(context).pop(user);
+      }
+    } catch (error) {
+      if (mounted) {
+        setState(
+          () => _error = error is AuthFailure
+              ? error.message
+              : 'Could not update password. Please try again.',
+        );
+      }
+    } finally {
+      if (mounted) setState(() => _busy = false);
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final colors = theme.colorScheme;
+    final s = context.l10n;
+
+    return AlertDialog(
+      title: Text(s.resetPasswordTitle),
+      content: SingleChildScrollView(
+        child: SizedBox(
+          width: 360,
+          child: Form(
+            key: _formKey,
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                Text(
+                  s.resetPasswordSubtitle,
+                  style: theme.textTheme.bodySmall?.copyWith(
+                    color: colors.onSurfaceVariant,
+                  ),
+                ),
+                const SizedBox(height: 14),
+                if (_info != null) ...[
+                  Container(
+                    key: const Key('resetInfoBanner'),
+                    padding: const EdgeInsets.all(10),
+                    decoration: BoxDecoration(
+                      color: colors.primaryContainer,
+                      borderRadius: BorderRadius.circular(12),
+                    ),
+                    child: Text(
+                      _info!,
+                      style: theme.textTheme.bodySmall?.copyWith(
+                        color: colors.onPrimaryContainer,
+                      ),
+                    ),
+                  ),
+                  const SizedBox(height: 12),
+                ],
+                if (_error != null) ...[
+                  Container(
+                    key: const Key('resetErrorBanner'),
+                    padding: const EdgeInsets.all(10),
+                    decoration: BoxDecoration(
+                      color: colors.errorContainer,
+                      borderRadius: BorderRadius.circular(12),
+                    ),
+                    child: Text(
+                      _error!,
+                      style: theme.textTheme.bodySmall?.copyWith(
+                        color: colors.onErrorContainer,
+                      ),
+                    ),
+                  ),
+                  const SizedBox(height: 12),
+                ],
+                TextFormField(
+                  key: const Key('resetEmailField'),
+                  controller: _emailController,
+                  enabled: !_busy,
+                  keyboardType: TextInputType.emailAddress,
+                  decoration: InputDecoration(
+                    labelText: s.emailAddress,
+                    prefixIcon: const Icon(Icons.email_outlined),
+                    border: const OutlineInputBorder(),
+                  ),
+                  validator: (value) {
+                    final trimmed = value?.trim() ?? '';
+                    if (trimmed.isEmpty) return s.enterEmailError;
+                    if (!_emailPattern.hasMatch(trimmed)) return s.validEmailError;
+                    return null;
+                  },
+                ),
+                if (!_codeSent) ...[
+                  const SizedBox(height: 8),
+                  Align(
+                    alignment: AlignmentDirectional.centerEnd,
+                    child: TextButton(
+                      key: const Key('alreadyHaveCodeButton'),
+                      onPressed: _busy
+                          ? null
+                          : () => setState(() {
+                                _codeSent = true;
+                                _error = null;
+                              }),
+                      child: Text(s.alreadyHaveResetCode),
+                    ),
+                  ),
+                ] else ...[
+                  const SizedBox(height: 12),
+                  TextFormField(
+                    key: const Key('resetOtpField'),
+                    controller: _otpController,
+                    enabled: !_busy,
+                    decoration: InputDecoration(
+                      labelText: s.recoveryCodeLabel,
+                      hintText: '123456',
+                      prefixIcon: const Icon(Icons.key_outlined),
+                      border: const OutlineInputBorder(),
+                    ),
+                    validator: (value) {
+                      if (value == null || value.trim().isEmpty) {
+                        return s.enterRecoveryCodeError;
+                      }
+                      return null;
+                    },
+                  ),
+                  const SizedBox(height: 12),
+                  TextFormField(
+                    key: const Key('resetNewPasswordField'),
+                    controller: _newPasswordController,
+                    enabled: !_busy,
+                    obscureText: _obscureNew,
+                    decoration: InputDecoration(
+                      labelText: s.newPasswordLabel,
+                      helperText: s.minEightChars,
+                      prefixIcon: const Icon(Icons.lock_reset_rounded),
+                      border: const OutlineInputBorder(),
+                      suffixIcon: IconButton(
+                        icon: Icon(
+                          _obscureNew
+                              ? Icons.visibility_outlined
+                              : Icons.visibility_off_outlined,
+                        ),
+                        onPressed: () =>
+                            setState(() => _obscureNew = !_obscureNew),
+                      ),
+                    ),
+                    validator: (value) {
+                      if (value == null || value.isEmpty) {
+                        return s.enterAPasswordError;
+                      }
+                      if (value.length < 8) {
+                        return s.passwordLengthError;
+                      }
+                      return null;
+                    },
+                  ),
+                  const SizedBox(height: 12),
+                  TextFormField(
+                    key: const Key('resetConfirmPasswordField'),
+                    controller: _confirmPasswordController,
+                    enabled: !_busy,
+                    obscureText: _obscureConfirm,
+                    decoration: InputDecoration(
+                      labelText: s.confirmPassword,
+                      prefixIcon: const Icon(Icons.lock_outline),
+                      border: const OutlineInputBorder(),
+                      suffixIcon: IconButton(
+                        icon: Icon(
+                          _obscureConfirm
+                              ? Icons.visibility_outlined
+                              : Icons.visibility_off_outlined,
+                        ),
+                        onPressed: () =>
+                            setState(() => _obscureConfirm = !_obscureConfirm),
+                      ),
+                    ),
+                    validator: (value) {
+                      if (value == null || value.isEmpty) {
+                        return s.confirmPasswordError;
+                      }
+                      if (value != _newPasswordController.text) {
+                        return s.passwordsDoNotMatch;
+                      }
+                      return null;
+                    },
+                  ),
+                ],
+              ],
+            ),
+          ),
+        ),
+      ),
+      actions: [
+        TextButton(
+          onPressed: _busy ? null : () => Navigator.of(context).pop(),
+          child: Text(s.cancel),
+        ),
+        if (!_codeSent)
+          FilledButton(
+            key: const Key('sendResetEmailButton'),
+            onPressed: _busy ? null : _sendResetEmail,
+            child: _busy
+                ? const SizedBox(
+                    width: 18,
+                    height: 18,
+                    child: CircularProgressIndicator(strokeWidth: 2),
+                  )
+                : Text(s.sendResetEmail),
+          )
+        else ...[
+          TextButton(
+            onPressed: _busy ? null : _sendResetEmail,
+            child: Text(s.resendEmail),
+          ),
+          FilledButton(
+            key: const Key('confirmResetPasswordButton'),
+            onPressed: _busy ? null : _resetPassword,
+            child: _busy
+                ? const SizedBox(
+                    width: 18,
+                    height: 18,
+                    child: CircularProgressIndicator(strokeWidth: 2),
+                  )
+                : Text(s.updatePassword),
+          ),
+        ],
+      ],
     );
   }
 }

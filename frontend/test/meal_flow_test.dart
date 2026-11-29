@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:convert';
 import 'dart:typed_data';
 
@@ -100,17 +101,15 @@ void main() {
     expect(uploads, 1);
     expect(find.text('Prediction: chapati'), findsOneWidget);
     expect(find.text('80.0% model confidence'), findsOneWidget);
-    expect(
-      tester
-          .widget<FilledButton>(
-            find.widgetWithText(FilledButton, 'Estimate calories'),
-          )
-          .onPressed,
-      isNull,
-    );
+    // Step 2 (Confirm): portion entry & estimate button are NOT shown until confirmed.
+    expect(find.byType(TextField), findsNothing);
+    expect(find.text('Estimate calories'), findsNothing);
     expect(requests, isEmpty);
     await tester.tap(find.byType(CheckboxListTile));
     await tester.pumpAndSettle();
+    // Step 3 (Portion): prediction/confirm UI is replaced by focused portion input.
+    expect(find.byType(CheckboxListTile), findsNothing);
+    expect(find.byType(TextField), findsOneWidget);
     for (final invalid in ['0', '-1', 'hello', 'NaN', 'Infinity']) {
       await tester.enterText(find.byType(TextField), invalid);
       await tester.tap(find.text('Estimate calories'));
@@ -121,13 +120,17 @@ void main() {
     await tester.enterText(find.byType(TextField), '50');
     await tester.tap(find.text('Estimate calories'));
     await tester.pumpAndSettle();
+    // Step 4 (Result): shows estimated calories and hides portion TextField.
     expect(find.text('Estimated calories: 129.5 kcal'), findsOneWidget);
+    expect(find.byType(TextField), findsNothing);
     expect(requests.single, {
       'confirmed_food': 'chapati',
       'food_confirmed': true,
       'portion_grams': 50,
     });
-    // Correct via the backend-provided list; this invalidates confirmation/result.
+    // Navigate back to Step 2 via Change Dish to correct via the backend-provided list.
+    await tester.tap(find.byKey(const Key('editDishFromResultButton')));
+    await tester.pumpAndSettle();
     await tester.tap(find.byType(DropdownButtonFormField<String>));
     await tester.pumpAndSettle();
     await tester.tap(find.text('biryani').last);
@@ -151,6 +154,74 @@ void main() {
       isFalse,
     );
     expect(find.text('Nutrition data unavailable'), findsNothing);
+  });
+
+  testWidgets(
+      'hides all other UI while photo is processing, then reveals steps sequentially',
+      (tester) async {
+    final predictCompleter = Completer<http.Response>();
+    final api = ApiService(
+      client: MockClient((request) async {
+        if (request.url.path == '/classes') {
+          return http.Response(
+            jsonEncode({'classes': ['chapati'], 'count': 1}),
+            200,
+          );
+        }
+        if (request.url.path == '/predict') {
+          return predictCompleter.future;
+        }
+        return http.Response('Not found', 404);
+      }),
+    );
+    addTearDown(api.close);
+
+    await tester.pumpWidget(
+      MainApp(
+        api: api,
+        pickPhoto: () async => XFile.fromData(
+          Uint8List.fromList([255, 216, 255, 0]),
+          name: 'chapati.jpg',
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    // Tap Select Photo -> enters full-focus processing screen while /predict is pending.
+    await tester.tap(find.byKey(const Key('selectPhoto')));
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 50));
+
+    expect(find.byKey(const Key('photoProcessingView')), findsOneWidget);
+    expect(find.byKey(const Key('selectPhoto')), findsNothing);
+    expect(find.byType(CheckboxListTile), findsNothing);
+    expect(find.byType(TextField), findsNothing);
+    expect(find.text('Estimate calories'), findsNothing);
+    expect(find.text('1. Photo'), findsNothing);
+
+    // Complete /predict -> processing overlay disappears and Step 2 (Confirm) appears.
+    predictCompleter.complete(
+      http.Response(
+        jsonEncode({
+          'prediction': 'chapati',
+          'confidence': 92.0,
+          'needs_confirmation': true,
+          'model_version': 'v2',
+          'top3': [
+            {'class': 'chapati', 'confidence': 92.0},
+          ],
+        }),
+        200,
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    expect(find.byKey(const Key('photoProcessingView')), findsNothing);
+    expect(find.text('Prediction: chapati'), findsOneWidget);
+    expect(find.byType(CheckboxListTile), findsOneWidget);
+    // Portion controls still hidden until user confirms the dish.
+    expect(find.byType(TextField), findsNothing);
+    expect(find.text('Estimate calories'), findsNothing);
   });
 
   testWidgets('connection error can be retried', (tester) async {

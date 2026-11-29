@@ -330,11 +330,19 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(find.text('Understand your meal'), findsOneWidget);
-    expect(find.text('Roman Urdu'), findsOneWidget);
-    expect(find.textContaining('Backend connected'), findsOneWidget);
+    // Backend status & class count banner must NOT appear on the Home screen.
+    expect(find.textContaining('Backend connected'), findsNothing);
+    expect(find.textContaining('classes ready'), findsNothing);
     expect(find.text("Today's Summary"), findsOneWidget);
     expect(find.text('Recent Meals'), findsOneWidget);
     expect(find.text('129.5 kcal · 50 g'), findsOneWidget);
+
+    // Opening the menu drawer displays the user's preferred language cleanly.
+    await tester.tap(find.byKey(const Key('homeMenuButton')));
+    await tester.pumpAndSettle();
+    expect(find.text('Roman Urdu'), findsAtLeastNWidgets(1));
+    await tester.tapAt(const Offset(760, 400));
+    await tester.pumpAndSettle();
 
     // Switch to Scan tab.
     await tester.tap(find.text('Scan'));

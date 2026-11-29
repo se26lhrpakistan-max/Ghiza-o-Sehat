@@ -24,14 +24,14 @@ class AppStrings {
   // --- Brand & Common ---
   String get appTitle => _t(
         en: 'Ghiza-o-Sehat',
-        ur: 'غذا اور صحت',
+        ur: 'غذا و صحت',
         romanUr: 'Ghiza-o-Sehat',
       );
 
   String get appTagline => _t(
-        en: 'غذائیں اور صحت · Pakistani Diet & Wellness Assistant',
-        ur: 'پاکستانی غذا اور صحت کا معاون',
-        romanUr: 'Pakistani Ghiza aur Sehat ka Assistant',
+        en: 'غذا و صحت · Pakistani Diet & Wellness Assistant',
+        ur: 'پاکستانی غذا و صحت کا معاون',
+        romanUr: 'Pakistani Ghiza-o-Sehat ka Assistant',
       );
 
   String get languageTooltip => _t(
@@ -100,6 +100,71 @@ class AppStrings {
         ur: 'اکاؤنٹ بن گیا! اب آپ سائن ان کر سکتے ہیں۔',
         romanUr: 'Account ban gaya! Ab aap sign in kar sakte hain.',
       );
+  String get forgotPassword => _t(
+        en: 'Forgot password?',
+        ur: 'پاس ورڈ بھول گئے؟',
+        romanUr: 'Password bhool gaye?',
+      );
+  String get resetPasswordTitle => _t(
+        en: 'Reset password',
+        ur: 'پاس ورڈ ری سیٹ کریں',
+        romanUr: 'Password reset karein',
+      );
+  String get resetPasswordSubtitle => _t(
+        en: 'Enter your account email and we will send you a password reset link & code.',
+        ur: 'اپنے اکاؤنٹ کا ای میل درج کریں، ہم آپ کو پاس ورڈ ری سیٹ لنک اور کوڈ بھیجیں گے۔',
+        romanUr: 'Apne account ka email darj karein, hum aap ko password reset link aur code bhejein ge.',
+      );
+  String get sendResetEmail => _t(
+        en: 'Send reset email',
+        ur: 'ری سیٹ ای میل بھیجیں',
+        romanUr: 'Reset email bhejein',
+      );
+  String get resetEmailSent => _t(
+        en: 'Reset email sent! Check your inbox or Spam folder for the reset link or code.',
+        ur: 'ری سیٹ ای میل بھیج دی گئی! اپنا ان باکس یا اسپیم فولڈر چیک کریں۔',
+        romanUr: 'Reset email bhej di gayi! Apna inbox ya Spam folder check karein.',
+      );
+  String get alreadyHaveResetCode => _t(
+        en: 'Already have a recovery code?',
+        ur: 'کیا آپ کے پاس پہلے سے ریکوری کوڈ ہے؟',
+        romanUr: 'Kya aap ke paas recovery code hai?',
+      );
+  String get recoveryCodeLabel => _t(
+        en: 'Recovery code (from email)',
+        ur: 'ریکوری کوڈ (ای میل سے)',
+        romanUr: 'Recovery code (email se)',
+      );
+  String get enterRecoveryCodeError => _t(
+        en: 'Enter the recovery code from your email.',
+        ur: 'اپنے ای میل سے ریکوری کوڈ درج کریں۔',
+        romanUr: 'Apne email se recovery code darj karein.',
+      );
+  String get newPasswordLabel => _t(
+        en: 'New password',
+        ur: 'نیا پاس ورڈ',
+        romanUr: 'Naya password',
+      );
+  String get updatePassword => _t(
+        en: 'Update password',
+        ur: 'پاس ورڈ اپ ڈیٹ کریں',
+        romanUr: 'Password update karein',
+      );
+  String get passwordUpdatedSuccess => _t(
+        en: 'Password updated successfully!',
+        ur: 'پاس ورڈ کامیابی سے تبدیل ہو گیا!',
+        romanUr: 'Password kamyabi se tabdeel ho gaya!',
+      );
+  String get changePassword => _t(
+        en: 'Change password',
+        ur: 'پاس ورڈ تبدیل کریں',
+        romanUr: 'Password tabdeel karein',
+      );
+  String get resendEmail => _t(
+        en: 'Resend email',
+        ur: 'ای میل دوبارہ بھیجیں',
+        romanUr: 'Email dobara bhejein',
+      );
   String get supabaseConfigBanner => _t(
         en: 'Pass SUPABASE_URL and SUPABASE_ANON_KEY via --dart-define when running.',
         ur: 'چلاتے وقت --dart-define کے ذریعے SUPABASE_URL اور SUPABASE_ANON_KEY فراہم کریں۔',
@@ -110,7 +175,7 @@ class AppStrings {
   String get understandYourMeal => _t(
         en: 'Understand your meal',
         ur: 'اپنے کھانے کو سمجھیں',
-        romanUr: 'Apne khane ko samjhein',
+        romanUr: 'Understand your meal',
       );
   String welcomeHomeSubtitle(String name) => _t(
         en: 'Welcome back, $name. Snap or pick a food photo, confirm your dish, enter cooked grams, and log it.',
