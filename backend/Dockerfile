@@ -1,5 +1,7 @@
 FROM python:3.11-slim
 
+LABEL org.opencontainers.image.source="https://github.com/se26lhrpakistan-max/Ghiza-o-Sehat"
+
 WORKDIR /app
 
 ENV PYTHONDONTWRITEBYTECODE=1 \
