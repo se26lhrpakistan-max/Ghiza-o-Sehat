@@ -179,6 +179,8 @@ class ApiService {
 
   String get baseUrl => _activeBaseUrl;
   bool get isCustomUrl => _isCustomUrl;
+  bool get _isRemoteHttpsUrl =>
+      _activeBaseUrl.toLowerCase().startsWith('https://');
 
   static String _normalizeUrl(String url) =>
       url.trim().replaceAll(RegExp(r'/+$'), '');
@@ -237,10 +239,14 @@ class ApiService {
     try {
       return await _request(
         () => _client.get(_uri('/health')),
-        timeout: const Duration(seconds: 4),
+        timeout: _isRemoteHttpsUrl
+            ? const Duration(seconds: 30)
+            : const Duration(seconds: 4),
       );
     } on ApiException catch (e) {
-      if (e.message.contains('Cannot reach the backend') && !_isCustomUrl) {
+      if (e.message.contains('Cannot reach the backend') &&
+          !_isCustomUrl &&
+          !_isRemoteHttpsUrl) {
         for (final candidate in fallbackUrls) {
           if (candidate == _activeBaseUrl) continue;
           try {
@@ -264,11 +270,15 @@ class ApiService {
     try {
       final data = await _request(
         () => _client.get(_uri('/classes')),
-        timeout: const Duration(seconds: 8),
+        timeout: _isRemoteHttpsUrl
+            ? const Duration(seconds: 30)
+            : const Duration(seconds: 8),
       );
       return List<String>.from(data['classes'] as List);
     } on ApiException catch (e) {
-      if (e.message.contains('Cannot reach the backend') && !_isCustomUrl) {
+      if (e.message.contains('Cannot reach the backend') &&
+          !_isCustomUrl &&
+          !_isRemoteHttpsUrl) {
         for (final candidate in fallbackUrls) {
           if (candidate == _activeBaseUrl) continue;
           try {
@@ -377,7 +387,9 @@ class ApiService {
     try {
       return await sendOnce();
     } on ApiException catch (e) {
-      if (e.message.contains('Cannot reach the backend') && !_isCustomUrl) {
+      if (e.message.contains('Cannot reach the backend') &&
+          !_isCustomUrl &&
+          !_isRemoteHttpsUrl) {
         await health();
         return await sendOnce();
       }

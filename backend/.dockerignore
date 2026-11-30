@@ -1,0 +1,14 @@
+.venv/
+venv/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.env
+*.env
+tests/
+models/
+model/ghiza_efficientnet_b0_v1.pth
+model/food_classes.json
+model/model_metadata.json
+README.md
+.gitignore
