@@ -162,12 +162,16 @@ class ApiService {
         _activeBaseUrl = _normalizeUrl(baseUrl ?? defaultUrl),
         _isCustomUrl = baseUrl != null;
 
+  static const cloudUrl =
+      'https://ghiza-o-sehat-api.lemonsmoke-4b97030b.uaenorth.azurecontainerapps.io';
+
   static const defaultUrl = String.fromEnvironment(
     'API_BASE_URL',
-    defaultValue: 'http://127.0.0.1:8000',
+    defaultValue: cloudUrl,
   );
 
   static const List<String> fallbackUrls = [
+    cloudUrl,
     'http://127.0.0.1:8000',
     'http://192.168.1.7:8000',
     'http://10.0.2.2:8000',
@@ -244,9 +248,7 @@ class ApiService {
             : const Duration(seconds: 4),
       );
     } on ApiException catch (e) {
-      if (e.message.contains('Cannot reach the backend') &&
-          !_isCustomUrl &&
-          !_isRemoteHttpsUrl) {
+      if (e.message.contains('Cannot reach the backend') && !_isCustomUrl) {
         for (final candidate in fallbackUrls) {
           if (candidate == _activeBaseUrl) continue;
           try {
@@ -276,9 +278,7 @@ class ApiService {
       );
       return List<String>.from(data['classes'] as List);
     } on ApiException catch (e) {
-      if (e.message.contains('Cannot reach the backend') &&
-          !_isCustomUrl &&
-          !_isRemoteHttpsUrl) {
+      if (e.message.contains('Cannot reach the backend') && !_isCustomUrl) {
         for (final candidate in fallbackUrls) {
           if (candidate == _activeBaseUrl) continue;
           try {
@@ -387,9 +387,7 @@ class ApiService {
     try {
       return await sendOnce();
     } on ApiException catch (e) {
-      if (e.message.contains('Cannot reach the backend') &&
-          !_isCustomUrl &&
-          !_isRemoteHttpsUrl) {
+      if (e.message.contains('Cannot reach the backend') && !_isCustomUrl) {
         await health();
         return await sendOnce();
       }

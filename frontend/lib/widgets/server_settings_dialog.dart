@@ -26,6 +26,7 @@ class _ServerSettingsDialogState extends State<ServerSettingsDialog> {
   String? _statusText;
 
   static const _presets = <Map<String, String>>[
+    {'label': 'Cloud (Azure)', 'url': ApiService.cloudUrl},
     {'label': 'USB / ADB', 'url': 'http://127.0.0.1:8000'},
     {'label': 'Wi-Fi LAN', 'url': 'http://192.168.1.7:8000'},
     {'label': 'Emulator', 'url': 'http://10.0.2.2:8000'},

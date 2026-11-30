@@ -438,7 +438,8 @@ void main() {
 
     test('ApiService.chat auto-discovers fallback URL when default URL is unreachable', () async {
       final client = MockClient((request) async {
-        if (request.url.host == '127.0.0.1') {
+        if (request.url.toString().startsWith(ApiService.defaultUrl) ||
+            request.url.host == '127.0.0.1') {
           throw http.ClientException('Connection refused');
         }
         if (request.url.toString() == 'http://192.168.1.7:8000/health') {

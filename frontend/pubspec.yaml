@@ -15,7 +15,7 @@ dependencies:
   supabase_flutter: ^2.18.3
 
 dependency_overrides:
-  shared_preferences_android: 2.4.28
+  shared_preferences_android: 2.4.23
 
 dev_dependencies:
   flutter_test:
