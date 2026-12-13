@@ -10,5 +10,9 @@ models/
 model/ghiza_efficientnet_b0_v1.pth
 model/food_classes.json
 model/model_metadata.json
+model/ghiza_efficientnet_b0_v2.pth
+model/food_classes_v2.json
+model/model_metadata_v2.json
+model/ghiza_convnext_tiny_v3.pth
 README.md
 .gitignore

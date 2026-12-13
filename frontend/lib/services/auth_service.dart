@@ -26,7 +26,14 @@ class AppUser {
   factory AppUser.fromSupabaseUser(sb.User user) {
     final meta = user.userMetadata ?? const <String, dynamic>{};
     final email = user.email ?? '';
-    final rawName = (meta['display_name'] as String?)?.trim();
+    String? rawName;
+    for (final key in const ['display_name', 'full_name', 'name']) {
+      final candidate = (meta[key] as String?)?.trim();
+      if (candidate != null && candidate.isNotEmpty) {
+        rawName = candidate;
+        break;
+      }
+    }
     final fallbackName = email.contains('@')
         ? email.split('@').first
         : 'User';
@@ -34,9 +41,7 @@ class AppUser {
     return AppUser(
       id: user.id,
       email: email,
-      displayName: (rawName != null && rawName.isNotEmpty)
-          ? rawName
-          : fallbackName,
+      displayName: rawName ?? fallbackName,
       preferredLanguage:
           (lang == 'ur' || lang == 'roman_ur' || lang == 'en') ? lang! : 'en',
     );
@@ -63,6 +68,7 @@ abstract class AuthService {
     defaultValue: 'sb_publishable_3vceBvJK8Pdgd5EHgQKOtA_rVY3O2Yq',
   );
 
+  static const oauthRedirectUrl = 'io.ghizaosehat.app://login-callback';
   static const passwordResetRedirectUrl = 'io.ghizaosehat.app://reset-callback';
 
   bool get isConfigured;
@@ -74,6 +80,8 @@ abstract class AuthService {
     required String email,
     required String password,
   });
+
+  Future<void> signInWithGoogle();
 
   Future<SignUpOutcome> signUp({
     required String displayName,
@@ -150,6 +158,29 @@ class SupabaseAuthService implements AuthService {
   }
 
   @override
+  Future<void> signInWithGoogle() async {
+    try {
+      final launched = await _client.auth.signInWithOAuth(
+        sb.OAuthProvider.google,
+        redirectTo: AuthService.oauthRedirectUrl,
+        authScreenLaunchMode: sb.LaunchMode.externalApplication,
+      );
+      if (!launched) {
+        throw const AuthFailure(
+          'Could not open Google sign-in in your browser. Please try again.',
+        );
+      }
+    } on sb.AuthException catch (error) {
+      throw AuthFailure(_readableMessage(error.message));
+    } catch (error) {
+      if (error is AuthFailure) rethrow;
+      throw const AuthFailure(
+        'Unable to start Google sign-in. Check your connection and try again.',
+      );
+    }
+  }
+
+  @override
   Future<SignUpOutcome> signUp({
     required String displayName,
     required String email,
@@ -159,6 +190,64 @@ class SupabaseAuthService implements AuthService {
     try {
       final cleanedName = displayName.trim();
       final cleanedEmail = email.trim();
+
+      // Primary path: create an immediately confirmed user via the deployed
+      // `signup-user` Supabase Edge Function so sign-ups never hit Supabase's
+      // shared 2-emails/hour built-in SMTP rate limit across devices.
+      bool createdViaFunction = false;
+      try {
+        final fnRes = await _client.functions.invoke(
+          'signup-user',
+          body: {
+            'display_name': cleanedName,
+            'email': cleanedEmail,
+            'password': password,
+            'preferred_language': preferredLanguage,
+          },
+        );
+        if (fnRes.status >= 200 && fnRes.status < 300) {
+          createdViaFunction = true;
+        }
+      } on sb.FunctionException catch (fnError) {
+        final details = fnError.details;
+        final serverMsg = details is Map ? details['error']?.toString() : null;
+        if (fnError.status == 400 ||
+            fnError.status == 409 ||
+            fnError.status == 422) {
+          throw AuthFailure(
+            (serverMsg != null && serverMsg.isNotEmpty)
+                ? serverMsg
+                : 'Registration could not be completed. Please check your details.',
+          );
+        }
+        // For unexpected 5xx/404, fall back to standard Supabase signUp below.
+      }
+
+      if (createdViaFunction) {
+        final signInRes = await _client.auth.signInWithPassword(
+          email: cleanedEmail,
+          password: password,
+        );
+        final signedInUser = signInRes.user;
+        if (signedInUser != null) {
+          try {
+            await _client.from('profiles').upsert({
+              'id': signedInUser.id,
+              'display_name': cleanedName,
+              'preferred_language': preferredLanguage,
+            });
+          } catch (_) {}
+          return SignUpOutcome(
+            user: AppUser.fromSupabaseUser(signedInUser),
+            requiresEmailConfirmation: false,
+          );
+        }
+        return const SignUpOutcome(
+          user: null,
+          requiresEmailConfirmation: false,
+        );
+      }
+
       final response = await _client.auth.signUp(
         email: cleanedEmail,
         password: password,
@@ -173,10 +262,6 @@ class SupabaseAuthService implements AuthService {
           'Registration could not be completed. Please try again.',
         );
       }
-      // When an email is already registered and confirmed, Supabase returns a
-      // synthetic user with an empty identities list and no session, and does
-      // not send a confirmation email. Tell the user clearly instead of leaving
-      // them waiting for an email that won't arrive.
       if (response.session == null &&
           user.identities != null &&
           user.identities!.isEmpty) {
@@ -186,16 +271,13 @@ class SupabaseAuthService implements AuthService {
       }
       final hasSession = response.session != null;
       if (hasSession) {
-        // Best-effort profile upsert when the Postgres trigger isn't installed yet.
         try {
           await _client.from('profiles').upsert({
             'id': user.id,
             'display_name': cleanedName,
             'preferred_language': preferredLanguage,
           });
-        } catch (_) {
-          // Ignore if RLS or trigger already handled profile creation.
-        }
+        } catch (_) {}
       }
       return SignUpOutcome(
         user: hasSession ? AppUser.fromSupabaseUser(user) : null,
@@ -228,6 +310,10 @@ class SupabaseAuthService implements AuthService {
     }
   }
 
+  static final _uuidPattern = RegExp(
+    r'^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$',
+  );
+
   @override
   Future<AppUser> verifyRecoveryAndResetPassword({
     required String email,
@@ -235,20 +321,49 @@ class SupabaseAuthService implements AuthService {
     required String newPassword,
   }) async {
     try {
-      final verifyRes = await _client.auth.verifyOTP(
-        email: email.trim(),
-        token: token.trim(),
-        type: sb.OtpType.recovery,
-      );
-      if (verifyRes.session == null && verifyRes.user == null) {
-        throw const AuthFailure(
-          'Invalid or expired recovery code. Please request a new reset email.',
+      final raw = token.trim();
+      sb.User? verifiedUser;
+
+      // Support all Supabase recovery formats:
+      // 1) Full redirect URL with PKCE ?code=... (e.g. http://localhost:3000/?code=...)
+      // 2) Full redirect URL with #access_token=... / ?token_hash=...
+      // 3) Raw PKCE UUID code
+      // 4) 6-digit / 8-digit email OTP token
+      final parsedUri = Uri.tryParse(raw);
+      if (parsedUri != null &&
+          parsedUri.hasScheme &&
+          parsedUri.queryParameters['code'] != null &&
+          parsedUri.queryParameters['code']!.isNotEmpty) {
+        final sessionRes = await _client.auth.exchangeCodeForSession(
+          parsedUri.queryParameters['code']!,
         );
+        verifiedUser = sessionRes.session.user;
+      } else if (parsedUri != null &&
+          parsedUri.hasScheme &&
+          (raw.contains('access_token=') || raw.contains('token_hash='))) {
+        final sessionRes = await _client.auth.getSessionFromUrl(parsedUri);
+        verifiedUser = sessionRes.session.user;
+      } else if (_uuidPattern.hasMatch(raw)) {
+        final sessionRes = await _client.auth.exchangeCodeForSession(raw);
+        verifiedUser = sessionRes.session.user;
+      } else {
+        final verifyRes = await _client.auth.verifyOTP(
+          email: email.trim(),
+          token: raw,
+          type: sb.OtpType.recovery,
+        );
+        if (verifyRes.session == null && verifyRes.user == null) {
+          throw const AuthFailure(
+            'Invalid or expired recovery code. Please request a new reset email.',
+          );
+        }
+        verifiedUser = verifyRes.user;
       }
+
       final updateRes = await _client.auth.updateUser(
         sb.UserAttributes(password: newPassword),
       );
-      final user = updateRes.user ?? verifyRes.user;
+      final user = updateRes.user ?? verifiedUser;
       if (user == null) {
         throw const AuthFailure(
           'Password could not be updated. Please try again.',
@@ -260,7 +375,7 @@ class SupabaseAuthService implements AuthService {
     } catch (error) {
       if (error is AuthFailure) rethrow;
       throw const AuthFailure(
-        'Could not reset password. Please check the recovery code and try again.',
+        'Could not reset password. Please check the recovery link or code and try again.',
       );
     }
   }
@@ -304,7 +419,10 @@ class SupabaseAuthService implements AuthService {
         lower.contains('user already exists')) {
       return 'An account with this email already exists. Try signing in instead.';
     }
-    if (lower.contains('rate limit')) {
+    if (lower.contains('email rate limit')) {
+      return 'Too many email requests right now. Please wait a few minutes and try again.';
+    }
+    if (lower.contains('rate limit') || lower.contains('too many')) {
       return 'Too many attempts. Please wait a moment and try again.';
     }
     return raw.isEmpty ? 'Authentication failed. Please try again.' : raw;
@@ -332,6 +450,11 @@ class UnconfiguredAuthService implements AuthService {
     required String email,
     required String password,
   }) async {
+    throw const AuthFailure(_configMessage);
+  }
+
+  @override
+  Future<void> signInWithGoogle() async {
     throw const AuthFailure(_configMessage);
   }
 

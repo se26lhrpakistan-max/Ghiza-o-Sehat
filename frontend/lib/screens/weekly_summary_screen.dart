@@ -43,6 +43,7 @@ class WeeklySummaryScreenState extends State<WeeklySummaryScreen> {
   late String _narrativeLanguage = normalizeAiLanguage(
     widget.preferredLanguage,
   );
+  String? _lastObservedScopeLanguage;
   ApiService? _ownedApi;
 
   @override
@@ -52,10 +53,39 @@ class WeeklySummaryScreenState extends State<WeeklySummaryScreen> {
   }
 
   @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    final scopeLang = AppLanguageScope.maybeOf(context)?.language.code;
+    if (scopeLang != null && _lastObservedScopeLanguage != scopeLang) {
+      final previous = _lastObservedScopeLanguage;
+      _lastObservedScopeLanguage = scopeLang;
+      final normalized = normalizeAiLanguage(scopeLang);
+      if (_narrativeLanguage != normalized) {
+        _narrativeLanguage = normalized;
+        if (previous != null && _narrative != null && !_narrating) {
+          final summary = computeWeeklySummary(_logs, windowEnd: _windowEnd);
+          WidgetsBinding.instance.addPostFrameCallback((_) {
+            if (mounted) _narrateWeek(summary);
+          });
+        }
+      }
+    }
+  }
+
+  @override
   void didUpdateWidget(covariant WeeklySummaryScreen oldWidget) {
     super.didUpdateWidget(oldWidget);
     if (oldWidget.preferredLanguage != widget.preferredLanguage) {
-      _narrativeLanguage = normalizeAiLanguage(widget.preferredLanguage);
+      final normalized = normalizeAiLanguage(widget.preferredLanguage);
+      if (_narrativeLanguage != normalized) {
+        _narrativeLanguage = normalized;
+        if (_narrative != null && !_narrating) {
+          final summary = computeWeeklySummary(_logs, windowEnd: _windowEnd);
+          WidgetsBinding.instance.addPostFrameCallback((_) {
+            if (mounted) _narrateWeek(summary);
+          });
+        }
+      }
     }
   }
 
@@ -358,22 +388,25 @@ class WeeklySummaryScreenState extends State<WeeklySummaryScreen> {
                 color: colors.onSurfaceVariant,
               ),
             ),
-            const SizedBox(height: 10),
-            Wrap(
-              spacing: 8,
-              runSpacing: 6,
-              children: [
-                for (final entry in kAiLanguageLabels.entries)
-                  ChoiceChip(
-                    key: Key('weeklyLangChip_${entry.key}'),
-                    label: Text(entry.value),
-                    selected: _narrativeLanguage == entry.key,
-                    onSelected: _narrating
-                        ? null
-                        : (_) => setState(() => _narrativeLanguage = entry.key),
-                  ),
-              ],
-            ),
+            if (AppLanguageScope.maybeOf(context) == null) ...[
+              const SizedBox(height: 10),
+              Wrap(
+                spacing: 8,
+                runSpacing: 6,
+                children: [
+                  for (final entry in kAiLanguageLabels.entries)
+                    ChoiceChip(
+                      key: Key('weeklyLangChip_${entry.key}'),
+                      label: Text(entry.value),
+                      selected: _narrativeLanguage == entry.key,
+                      onSelected: _narrating
+                          ? null
+                          : (_) =>
+                              setState(() => _narrativeLanguage = entry.key),
+                    ),
+                ],
+              ),
+            ],
             const SizedBox(height: 10),
             FilledButton.tonalIcon(
               key: const Key('narrateWeeklyButton'),

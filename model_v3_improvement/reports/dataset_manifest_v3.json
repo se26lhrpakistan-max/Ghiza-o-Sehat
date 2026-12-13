@@ -1,0 +1,503 @@
+{
+  "version": "v3",
+  "seed": 42,
+  "min_side_px": 120,
+  "max_per_class": 450,
+  "num_classes": 36,
+  "classes": [
+    "aloo_gobi",
+    "aloo_gosht",
+    "bhindi",
+    "biryani",
+    "chai_tea",
+    "chana_chaat",
+    "chana_masala",
+    "chapati",
+    "chapli_kebab",
+    "chicken_roast",
+    "chicken_tikka",
+    "dal_tadka",
+    "fish",
+    "gajar_ka_halwa",
+    "gulab_jamun",
+    "haleem",
+    "halwa_puri",
+    "jalebi",
+    "kadhi_pakora",
+    "karahi",
+    "keema",
+    "kofta",
+    "korma",
+    "kunna",
+    "malai_boti",
+    "mixed_sabzi",
+    "naan",
+    "nihari",
+    "pakode",
+    "paratha",
+    "paye",
+    "ras_malai",
+    "saag",
+    "samosa",
+    "seekh_kebab",
+    "sheermal"
+  ],
+  "output_dir": "C:\\Users\\DELL\\Downloads\\ghiza_v3_split",
+  "output_zip": "C:\\Users\\DELL\\Downloads\\ghiza_v3_split.zip",
+  "totals": {
+    "train": 6551,
+    "val": 1177,
+    "test": 1177,
+    "grand_total": 8905
+  },
+  "drops": {
+    "tiny_lt120px": 528,
+    "barcode_junk": 1,
+    "cross_class_quarantined": 134,
+    "within_class_md5_dup": 1321,
+    "within_class_near_dup": 577,
+    "val_test_discarded_siblings": 644,
+    "chapati_cap_dropped": 161,
+    "dal_tadka_cap_dropped": 316,
+    "jalebi_cap_dropped": 210,
+    "naan_cap_dropped": 545,
+    "pakode_cap_dropped": 339,
+    "samosa_cap_dropped": 261
+  },
+  "non_rgb_converted_to_rgb": {
+    "RGBA": 687,
+    "P": 22
+  },
+  "zero_leakage_verified": true,
+  "source_raw_counts": {
+    "aloo_gobi": {
+      "SMF": 243,
+      "GV2": 43,
+      "FI": 50
+    },
+    "aloo_gosht": {
+      "SMF": 79
+    },
+    "bhindi": {
+      "SMF": 249,
+      "GV2": 42,
+      "FI": 50
+    },
+    "biryani": {
+      "GV2": 70,
+      "FI": 75,
+      "EXTRA": 278
+    },
+    "chai_tea": {
+      "SMF": 241
+    },
+    "chana_chaat": {
+      "SMF": 244
+    },
+    "chana_masala": {
+      "GV2": 45,
+      "FI": 50
+    },
+    "chapati": {
+      "SMF": 236,
+      "GV2": 40,
+      "FI": 50,
+      "EXTRA": 775
+    },
+    "chapli_kebab": {
+      "SMF": 244
+    },
+    "chicken_roast": {
+      "SMF": 248
+    },
+    "chicken_tikka": {
+      "SMF": 244,
+      "GV2": 22,
+      "FI": 75
+    },
+    "dal_tadka": {
+      "GV2": 45,
+      "FI": 50,
+      "EXTRA": 729
+    },
+    "fish": {
+      "SMF": 244
+    },
+    "gajar_ka_halwa": {
+      "SMF": 243,
+      "GV2": 44,
+      "FI": 50
+    },
+    "gulab_jamun": {
+      "SMF": 192,
+      "GV2": 49,
+      "FI": 50,
+      "EXTRA": 235
+    },
+    "haleem": {
+      "SMF": 246
+    },
+    "halwa_puri": {
+      "SMF": 247
+    },
+    "jalebi": {
+      "GV2": 43,
+      "FI": 50,
+      "EXTRA": 625
+    },
+    "kadhi_pakora": {
+      "SMF": 237,
+      "FI": 50
+    },
+    "karahi": {
+      "SMF": 419
+    },
+    "keema": {
+      "SMF": 218
+    },
+    "kofta": {
+      "SMF": 213,
+      "GV2": 41,
+      "FI": 75
+    },
+    "korma": {
+      "SMF": 341
+    },
+    "kunna": {
+      "SMF": 178
+    },
+    "malai_boti": {
+      "SMF": 240
+    },
+    "mixed_sabzi": {
+      "SMF": 240
+    },
+    "naan": {
+      "SMF": 247,
+      "GV2": 42,
+      "FI": 50,
+      "EXTRA": 724
+    },
+    "nihari": {
+      "SMF": 204
+    },
+    "pakode": {
+      "SMF": 247,
+      "EXTRA": 573
+    },
+    "paratha": {
+      "SMF": 244
+    },
+    "paye": {
+      "SMF": 192
+    },
+    "ras_malai": {
+      "SMF": 243,
+      "GV2": 46,
+      "FI": 50
+    },
+    "saag": {
+      "SMF": 247
+    },
+    "samosa": {
+      "SMF": 243,
+      "EXTRA": 483
+    },
+    "seekh_kebab": {
+      "SMF": 244
+    },
+    "sheermal": {
+      "SMF": 247
+    }
+  },
+  "per_class": {
+    "aloo_gobi": {
+      "train": 185,
+      "val": 30,
+      "test": 30,
+      "groups_total": 214,
+      "unique_non_aug_groups": 93,
+      "needs_more_data": 1
+    },
+    "aloo_gosht": {
+      "train": 37,
+      "val": 8,
+      "test": 8,
+      "groups_total": 53,
+      "unique_non_aug_groups": 53,
+      "needs_more_data": 1
+    },
+    "bhindi": {
+      "train": 186,
+      "val": 29,
+      "test": 29,
+      "groups_total": 208,
+      "unique_non_aug_groups": 88,
+      "needs_more_data": 1
+    },
+    "biryani": {
+      "train": 195,
+      "val": 42,
+      "test": 42,
+      "groups_total": 279,
+      "unique_non_aug_groups": 279,
+      "needs_more_data": 0
+    },
+    "chai_tea": {
+      "train": 157,
+      "val": 33,
+      "test": 33,
+      "groups_total": 223,
+      "unique_non_aug_groups": 223,
+      "needs_more_data": 0
+    },
+    "chana_chaat": {
+      "train": 186,
+      "val": 16,
+      "test": 16,
+      "groups_total": 181,
+      "unique_non_aug_groups": 50,
+      "needs_more_data": 1
+    },
+    "chana_masala": {
+      "train": 31,
+      "val": 7,
+      "test": 7,
+      "groups_total": 45,
+      "unique_non_aug_groups": 45,
+      "needs_more_data": 1
+    },
+    "chapati": {
+      "train": 282,
+      "val": 59,
+      "test": 59,
+      "groups_total": 395,
+      "unique_non_aug_groups": 395,
+      "needs_more_data": 0
+    },
+    "chapli_kebab": {
+      "train": 160,
+      "val": 17,
+      "test": 17,
+      "groups_total": 156,
+      "unique_non_aug_groups": 53,
+      "needs_more_data": 1
+    },
+    "chicken_roast": {
+      "train": 176,
+      "val": 13,
+      "test": 13,
+      "groups_total": 166,
+      "unique_non_aug_groups": 41,
+      "needs_more_data": 1
+    },
+    "chicken_tikka": {
+      "train": 203,
+      "val": 35,
+      "test": 35,
+      "groups_total": 233,
+      "unique_non_aug_groups": 129,
+      "needs_more_data": 0
+    },
+    "dal_tadka": {
+      "train": 289,
+      "val": 62,
+      "test": 62,
+      "groups_total": 413,
+      "unique_non_aug_groups": 413,
+      "needs_more_data": 0
+    },
+    "fish": {
+      "train": 164,
+      "val": 19,
+      "test": 19,
+      "groups_total": 169,
+      "unique_non_aug_groups": 60,
+      "needs_more_data": 1
+    },
+    "gajar_ka_halwa": {
+      "train": 162,
+      "val": 35,
+      "test": 35,
+      "groups_total": 231,
+      "unique_non_aug_groups": 231,
+      "needs_more_data": 0
+    },
+    "gulab_jamun": {
+      "train": 256,
+      "val": 54,
+      "test": 54,
+      "groups_total": 361,
+      "unique_non_aug_groups": 361,
+      "needs_more_data": 0
+    },
+    "haleem": {
+      "train": 175,
+      "val": 20,
+      "test": 20,
+      "groups_total": 167,
+      "unique_non_aug_groups": 63,
+      "needs_more_data": 1
+    },
+    "halwa_puri": {
+      "train": 175,
+      "val": 19,
+      "test": 19,
+      "groups_total": 156,
+      "unique_non_aug_groups": 60,
+      "needs_more_data": 1
+    },
+    "jalebi": {
+      "train": 266,
+      "val": 57,
+      "test": 57,
+      "groups_total": 380,
+      "unique_non_aug_groups": 380,
+      "needs_more_data": 0
+    },
+    "kadhi_pakora": {
+      "train": 172,
+      "val": 31,
+      "test": 31,
+      "groups_total": 205,
+      "unique_non_aug_groups": 100,
+      "needs_more_data": 1
+    },
+    "karahi": {
+      "train": 253,
+      "val": 54,
+      "test": 54,
+      "groups_total": 361,
+      "unique_non_aug_groups": 361,
+      "needs_more_data": 0
+    },
+    "keema": {
+      "train": 133,
+      "val": 28,
+      "test": 28,
+      "groups_total": 189,
+      "unique_non_aug_groups": 189,
+      "needs_more_data": 0
+    },
+    "kofta": {
+      "train": 170,
+      "val": 37,
+      "test": 37,
+      "groups_total": 244,
+      "unique_non_aug_groups": 244,
+      "needs_more_data": 0
+    },
+    "korma": {
+      "train": 192,
+      "val": 41,
+      "test": 41,
+      "groups_total": 274,
+      "unique_non_aug_groups": 274,
+      "needs_more_data": 0
+    },
+    "kunna": {
+      "train": 89,
+      "val": 19,
+      "test": 19,
+      "groups_total": 127,
+      "unique_non_aug_groups": 127,
+      "needs_more_data": 0
+    },
+    "malai_boti": {
+      "train": 141,
+      "val": 18,
+      "test": 18,
+      "groups_total": 154,
+      "unique_non_aug_groups": 56,
+      "needs_more_data": 1
+    },
+    "mixed_sabzi": {
+      "train": 159,
+      "val": 21,
+      "test": 21,
+      "groups_total": 160,
+      "unique_non_aug_groups": 66,
+      "needs_more_data": 1
+    },
+    "naan": {
+      "train": 295,
+      "val": 60,
+      "test": 60,
+      "groups_total": 401,
+      "unique_non_aug_groups": 401,
+      "needs_more_data": 0
+    },
+    "nihari": {
+      "train": 126,
+      "val": 27,
+      "test": 27,
+      "groups_total": 180,
+      "unique_non_aug_groups": 180,
+      "needs_more_data": 0
+    },
+    "pakode": {
+      "train": 301,
+      "val": 61,
+      "test": 61,
+      "groups_total": 409,
+      "unique_non_aug_groups": 409,
+      "needs_more_data": 0
+    },
+    "paratha": {
+      "train": 152,
+      "val": 32,
+      "test": 32,
+      "groups_total": 215,
+      "unique_non_aug_groups": 215,
+      "needs_more_data": 0
+    },
+    "paye": {
+      "train": 121,
+      "val": 26,
+      "test": 26,
+      "groups_total": 173,
+      "unique_non_aug_groups": 173,
+      "needs_more_data": 0
+    },
+    "ras_malai": {
+      "train": 163,
+      "val": 35,
+      "test": 35,
+      "groups_total": 231,
+      "unique_non_aug_groups": 231,
+      "needs_more_data": 0
+    },
+    "saag": {
+      "train": 187,
+      "val": 18,
+      "test": 18,
+      "groups_total": 194,
+      "unique_non_aug_groups": 55,
+      "needs_more_data": 1
+    },
+    "samosa": {
+      "train": 303,
+      "val": 64,
+      "test": 64,
+      "groups_total": 425,
+      "unique_non_aug_groups": 425,
+      "needs_more_data": 0
+    },
+    "seekh_kebab": {
+      "train": 156,
+      "val": 18,
+      "test": 18,
+      "groups_total": 154,
+      "unique_non_aug_groups": 57,
+      "needs_more_data": 1
+    },
+    "sheermal": {
+      "train": 153,
+      "val": 32,
+      "test": 32,
+      "groups_total": 213,
+      "unique_non_aug_groups": 213,
+      "needs_more_data": 0
+    }
+  }
+}

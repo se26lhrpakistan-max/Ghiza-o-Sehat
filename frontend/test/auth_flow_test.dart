@@ -8,6 +8,7 @@ import 'package:http/testing.dart';
 import 'package:ghiza_o_sehat/api_service.dart';
 import 'package:ghiza_o_sehat/main.dart';
 import 'package:ghiza_o_sehat/services/auth_service.dart';
+import 'package:ghiza_o_sehat/services/device_auth_throttle.dart';
 
 class FakeAuthService implements AuthService {
   FakeAuthService({this.requireEmailConfirmation = false});
@@ -17,6 +18,7 @@ class FakeAuthService implements AuthService {
   AppUser? _user;
   String? lastPreferredLanguage;
   String? lastResetEmailRequested;
+  int googleSignInCalls = 0;
   String _validPassword = 'secret123';
 
   @override
@@ -44,10 +46,21 @@ class FakeAuthService implements AuthService {
     _user = AppUser(
       id: 'user-1',
       email: email,
-      displayName: 'Ayesha Khan',
+      displayName: 'Amna Saleem',
     );
     _controller.add(_user);
     return _user!;
+  }
+
+  @override
+  Future<void> signInWithGoogle() async {
+    googleSignInCalls++;
+    _user = const AppUser(
+      id: 'google-user-1',
+      email: 'amna.google@gmail.com',
+      displayName: 'Amna Saleem',
+    );
+    _controller.add(_user);
   }
 
   @override
@@ -101,7 +114,7 @@ class FakeAuthService implements AuthService {
     _user = AppUser(
       id: 'user-1',
       email: email,
-      displayName: 'Ayesha Khan',
+      displayName: 'Amna Saleem',
     );
     _controller.add(_user);
     return _user!;
@@ -134,6 +147,14 @@ ApiService _mockApi() => ApiService(
 );
 
 void main() {
+  setUp(() {
+    DeviceAuthThrottle.instance.reset();
+  });
+
+  tearDown(() {
+    DeviceAuthThrottle.instance.reset();
+  });
+
   testWidgets('login validation, error state, sign-in and sign-out flow', (
     tester,
   ) async {
@@ -190,7 +211,7 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(find.text('Understand your meal'), findsOneWidget);
-    expect(find.text('Ayesha Khan'), findsOneWidget);
+    expect(find.text('Amna Saleem'), findsOneWidget);
 
     // Sign out -> returns to LoginScreen
     await tester.tap(find.byKey(const Key('signOutButton')));
@@ -358,6 +379,71 @@ void main() {
     await tester.pumpAndSettle();
 
     // User is signed in automatically after password reset.
-    expect(find.text('Ayesha Khan'), findsOneWidget);
+    expect(find.text('Amna Saleem'), findsOneWidget);
+  });
+
+  test('DeviceAuthThrottle locks only the local device for 10 minutes after 5 failures', () {
+    final deviceA = DeviceAuthThrottle(persistToDisk: false);
+    final deviceB = DeviceAuthThrottle(persistToDisk: false);
+    final t0 = DateTime(2026, 12, 1, 14, 0, 0);
+
+    // 4 failures on device A: still allowed.
+    for (var i = 0; i < 4; i++) {
+      expect(deviceA.recordFailure(now: t0), isNull);
+    }
+    expect(deviceA.remainingLockout(now: t0), isNull);
+
+    // 5th failure locks device A for 10 minutes; device B is completely unaffected.
+    final locked = deviceA.recordFailure(now: t0);
+    expect(locked, const Duration(minutes: 10));
+    expect(deviceA.remainingLockout(now: t0.add(const Duration(minutes: 5))),
+        const Duration(minutes: 5));
+    expect(deviceB.remainingLockout(now: t0), isNull);
+
+    // After 10 minutes, device A unlocks automatically.
+    expect(deviceA.remainingLockout(now: t0.add(const Duration(minutes: 10))),
+        isNull);
+  });
+
+  testWidgets('Continue with Google signs in from Login and Register screens', (
+    tester,
+  ) async {
+    await tester.binding.setSurfaceSize(const Size(800, 1400));
+    addTearDown(() => tester.binding.setSurfaceSize(null));
+
+    final auth = FakeAuthService();
+    final api = _mockApi();
+    addTearDown(() {
+      auth.dispose();
+      api.close();
+    });
+
+    await tester.pumpWidget(MainApp(auth: auth, api: api));
+    await tester.pumpAndSettle();
+
+    expect(find.byKey(const Key('continueWithGoogleLoginButton')), findsOneWidget);
+    expect(find.text('Continue with Google'), findsOneWidget);
+
+    await tester.tap(find.byKey(const Key('continueWithGoogleLoginButton')));
+    await tester.pumpAndSettle();
+
+    expect(auth.googleSignInCalls, 1);
+    expect(find.text('Amna Saleem'), findsOneWidget);
+
+    // Sign out and verify Register screen also exposes Continue with Google.
+    await tester.tap(find.byKey(const Key('signOutButton')));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const Key('goToRegisterButton')));
+    await tester.pumpAndSettle();
+
+    expect(
+      find.byKey(const Key('continueWithGoogleRegisterButton')),
+      findsOneWidget,
+    );
+    await tester.tap(find.byKey(const Key('continueWithGoogleRegisterButton')));
+    await tester.pumpAndSettle();
+
+    expect(auth.googleSignInCalls, 2);
+    expect(find.text('Amna Saleem'), findsOneWidget);
   });
 }

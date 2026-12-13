@@ -224,6 +224,142 @@ void main() {
     expect(find.text('Estimate calories'), findsNothing);
   });
 
+  testWidgets('non-food image shows error and stays on photo step', (
+    tester,
+  ) async {
+    await tester.binding.setSurfaceSize(const Size(800, 1600));
+    addTearDown(() => tester.binding.setSurfaceSize(null));
+
+    final api = ApiService(
+      client: MockClient((request) async {
+        switch (request.url.path) {
+          case '/classes':
+            return http.Response(
+              jsonEncode({'classes': ['jalebi', 'chapati'], 'count': 2}),
+              200,
+            );
+          case '/predict':
+            return http.Response(
+              jsonEncode({
+                'prediction': 'jalebi',
+                'confidence': 46.7,
+                'needs_confirmation': true,
+                'model_version': 'v2',
+                'is_food': false,
+                'rejection_reason':
+                    "It's not a food item. Please change the image and upload a food photo.",
+                'top3': [
+                  {'class': 'jalebi', 'confidence': 46.7},
+                  {'class': 'chapati', 'confidence': 22.9},
+                ],
+              }),
+              200,
+            );
+          default:
+            return http.Response('Not found', 404);
+        }
+      }),
+    );
+    addTearDown(api.close);
+
+    await tester.pumpWidget(
+      MainApp(
+        api: api,
+        pickPhoto: () async => XFile.fromData(
+          Uint8List.fromList([255, 216, 255, 0]),
+          name: 'roses.jpg',
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.byKey(const Key('selectPhoto')));
+    await tester.pumpAndSettle();
+
+    expect(find.byKey(const Key('error')), findsOneWidget);
+    expect(
+      find.text(
+        "It's not a food item. Please change the image and upload a food photo.",
+      ),
+      findsOneWidget,
+    );
+    expect(find.textContaining('Prediction:'), findsNothing);
+    expect(find.byType(CheckboxListTile), findsNothing);
+    expect(find.byKey(const Key('selectPhoto')), findsOneWidget);
+  });
+
+  testWidgets('user can reset or scan another photo without restarting app', (
+    tester,
+  ) async {
+    await tester.binding.setSurfaceSize(const Size(800, 1600));
+    addTearDown(() => tester.binding.setSurfaceSize(null));
+
+    var scanCount = 0;
+    final api = ApiService(
+      client: MockClient((request) async {
+        switch (request.url.path) {
+          case '/classes':
+            return http.Response(
+              jsonEncode({'classes': ['biryani', 'samosa'], 'count': 2}),
+              200,
+            );
+          case '/predict':
+            scanCount++;
+            final dish = scanCount == 1 ? 'biryani' : 'samosa';
+            return http.Response(
+              jsonEncode({
+                'prediction': dish,
+                'confidence': 88.0,
+                'needs_confirmation': true,
+                'model_version': 'v3',
+                'is_food': true,
+                'top3': [
+                  {'class': dish, 'confidence': 88.0},
+                ],
+              }),
+              200,
+            );
+          default:
+            return http.Response('Not found', 404);
+        }
+      }),
+    );
+    addTearDown(api.close);
+
+    await tester.pumpWidget(
+      MainApp(
+        api: api,
+        pickPhoto: () async => XFile.fromData(
+          Uint8List.fromList([255, 216, 255, 0]),
+          name: 'meal_$scanCount.jpg',
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    // Scan first photo -> Step 2 shows biryani
+    await tester.tap(find.byKey(const Key('selectPhoto')));
+    await tester.pumpAndSettle();
+    expect(find.text('Prediction: biryani'), findsOneWidget);
+
+    // Tap "Scan another meal" reset button -> returns cleanly to Step 1
+    await tester.tap(find.byKey(const Key('scanNewPhotoResetButton')));
+    await tester.pumpAndSettle();
+    expect(find.textContaining('Prediction:'), findsNothing);
+    expect(find.byKey(const Key('selectPhoto')), findsOneWidget);
+
+    // Scan second photo -> Step 2 shows samosa
+    await tester.tap(find.byKey(const Key('selectPhoto')));
+    await tester.pumpAndSettle();
+    expect(find.text('Prediction: samosa'), findsOneWidget);
+
+    // Tapping "1. Photo" step pill also resets back to Step 1 cleanly
+    await tester.tap(find.byKey(const Key('scanStepPill_0')));
+    await tester.pumpAndSettle();
+    expect(find.textContaining('Prediction:'), findsNothing);
+    expect(find.byKey(const Key('selectPhoto')), findsOneWidget);
+  });
+
   testWidgets('connection error can be retried', (tester) async {
     var fail = true;
     final api = ApiService(
@@ -247,6 +383,94 @@ void main() {
       isNotNull,
     );
   });
+
+  testWidgets(
+    'rejects low-confidence OOD prediction and server-flagged untrained items',
+    (tester) async {
+      await tester.binding.setSurfaceSize(const Size(800, 1600));
+      addTearDown(() => tester.binding.setSurfaceSize(null));
+      var call = 0;
+      final api = ApiService(
+        client: MockClient((request) async {
+          switch (request.url.path) {
+            case '/classes':
+              return http.Response(
+                jsonEncode({
+                  'classes': ['biryani', 'ras_malai', 'chapati'],
+                  'count': 3,
+                }),
+                200,
+              );
+            case '/predict':
+              call++;
+              if (call == 1) {
+                // Legacy server without is_food returning 32.5% on a non-food lantern
+                return http.Response(
+                  jsonEncode({
+                    'prediction': 'ras_malai',
+                    'confidence': 32.5,
+                    'needs_confirmation': true,
+                    'model_version': 'v2',
+                    'top3': [
+                      {'class': 'ras_malai', 'confidence': 32.5},
+                      {'class': 'biryani', 'confidence': 18.0},
+                      {'class': 'chapati', 'confidence': 11.2},
+                    ],
+                  }),
+                  200,
+                );
+              }
+              // New server rejecting an untrained dish with an explicit reason
+              return http.Response(
+                jsonEncode({
+                  'prediction': 'paratha',
+                  'confidence': 41.0,
+                  'needs_confirmation': true,
+                  'model_version': 'v3',
+                  'is_food': false,
+                  'is_supported_dish': false,
+                  'detected_subject': 'pizza',
+                  'rejection_reason':
+                      "Detected 'pizza', which is not among the 36 Pakistani dishes this model is trained on.",
+                  'top3': [
+                    {'class': 'paratha', 'confidence': 41.0},
+                    {'class': 'naan', 'confidence': 20.0},
+                    {'class': 'chapati', 'confidence': 10.0},
+                  ],
+                }),
+                200,
+              );
+            default:
+              return http.Response('Not found', 404);
+          }
+        }),
+      );
+      addTearDown(api.close);
+
+      await tester.pumpWidget(
+        MainApp(
+          api: api,
+          pickPhoto: () async => XFile.fromData(
+            Uint8List.fromList([255, 216, 255, 0]),
+            name: 'lantern.jpg',
+          ),
+        ),
+      );
+      await tester.pumpAndSettle();
+
+      // Case 1: Legacy 32.5% OOD response must be rejected cleanly
+      await tester.tap(find.byKey(const Key('selectPhoto')));
+      await tester.pumpAndSettle();
+      expect(find.textContaining('Prediction:'), findsNothing);
+      expect(find.textContaining('36 Pakistani dishes'), findsOneWidget);
+
+      // Case 2: Explicit server rejection_reason must be shown
+      await tester.tap(find.byKey(const Key('selectPhoto')));
+      await tester.pumpAndSettle();
+      expect(find.textContaining('Prediction:'), findsNothing);
+      expect(find.textContaining("Detected 'pizza'"), findsOneWidget);
+    },
+  );
 
   test('HTTP server failure has a readable message', () async {
     final api = ApiService(

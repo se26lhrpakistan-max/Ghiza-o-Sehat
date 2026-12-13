@@ -16,15 +16,29 @@ import torch
 from torchvision import transforms
 
 from app.core.config import settings
+from app.ml.model_loader import food_model
 
 
 def get_eval_transform() -> transforms.Compose:
     """
     Returns the deterministic preprocessing pipeline for model evaluation.
-    Matches the training validation transform from Step 18 / Colab notebook.
+    Matches the active model's training validation transform:
+    - V3 (ConvNeXt-Tiny / EfficientNetV2-S @ 288x288): Resize(int(size * 1.12)) + CenterCrop(size)
+    - V1/V2 (EfficientNet-B0 @ 224x224): Resize((224, 224))
     """
+    img_h, img_w = food_model.input_size if food_model.is_ready else settings.IMAGE_SIZE
+    arch = (food_model.architecture if food_model.is_ready else "").lower()
+
+    if arch in {"convnext_tiny", "efficientnet_v2_s"} and img_h == img_w:
+        resize_ops = [
+            transforms.Resize(int(img_h * 1.12)),
+            transforms.CenterCrop(img_h),
+        ]
+    else:
+        resize_ops = [transforms.Resize((img_h, img_w))]
+
     return transforms.Compose([
-        transforms.Resize(settings.IMAGE_SIZE),
+        *resize_ops,
         transforms.ToTensor(),
         transforms.Normalize(
             mean=settings.NORM_MEAN,

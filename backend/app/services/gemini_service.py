@@ -1,9 +1,11 @@
+import io
 import json
 from typing import Any, TypeVar
 
 from fastapi import HTTPException
 from google import genai
 from google.genai import types
+from PIL import Image
 from pydantic import BaseModel, Field
 
 from app.core.config import settings
@@ -20,11 +22,22 @@ from app.schemas.gemini import (
 TModel = TypeVar("TModel", bound=BaseModel)
 
 LANGUAGE_INSTRUCTIONS: dict[SupportedLanguage, str] = {
-    "en": "Respond entirely in clear, warm English suitable for everyday users in Pakistan.",
-    "ur": "Respond entirely in natural, easy-to-read Pakistani Urdu script (اُردو).",
+    "en": (
+        "STRICT LANGUAGE RULE: Regardless of the language of the user's question or prior chat history, "
+        "respond ENTIRELY in clear, warm English suitable for everyday users in Pakistan."
+    ),
+    "ur": (
+        "STRICT LANGUAGE RULE: Regardless of whether the user's question or prior chat history is in "
+        "English or Roman Urdu, you MUST write EVERY single JSON field (reply, summary, headline, "
+        "highlights, healthier_alternatives, portion_tip, suggested_follow_ups, disclaimer) ENTIRELY "
+        "in natural, easy-to-read Pakistani Urdu script (اُردو). Never respond in English."
+    ),
     "roman_ur": (
-        "Respond entirely in natural Pakistani Roman Urdu written in the Latin alphabet "
-        "(for example: 'Aap ke meal mein...'). Do not switch to Urdu script or full English."
+        "STRICT LANGUAGE RULE: Regardless of whether the user's question or prior chat history is in "
+        "English or Urdu script, you MUST write EVERY single JSON field (reply, summary, headline, "
+        "highlights, healthier_alternatives, portion_tip, suggested_follow_ups, disclaimer) ENTIRELY "
+        "in natural Pakistani Roman Urdu using the Latin alphabet (e.g., 'Aap apne khane ko halka aur "
+        "sehatmand banane ke liye...'). Do NOT write full English sentences or Urdu script."
     ),
 }
 
@@ -69,6 +82,24 @@ class _WellnessChatModelOutput(BaseModel):
     reply: str = Field(..., min_length=1)
     suggested_follow_ups: list[str] = Field(default_factory=list)
     disclaimer: str = Field(default="")
+
+
+class _FoodValidationModelOutput(BaseModel):
+    is_food: bool = Field(
+        ...,
+        description="True only if the image shows real edible food, a cooked dish, snack, fruit, vegetable, dessert, or beverage.",
+    )
+    is_supported_dish: bool = Field(
+        default=True,
+        description=(
+            "True only if the food clearly matches or closely resembles one of the supported Pakistani dishes "
+            "listed in the instructions. Set False for non-food objects AND for foods outside the supported list."
+        ),
+    )
+    detected_subject: str = Field(
+        default="",
+        description="Short 1-3 word label of what is shown in the image (e.g. 'lantern', 'pizza', 'chicken biryani').",
+    )
 
 
 def resolve_use_vertexai(api_key: str, configured_flag: bool | None) -> bool:
@@ -298,6 +329,7 @@ def wellness_chat(
     payload = json.dumps(
         {
             "task": "wellness_chat",
+            "required_output_language": request.language,
             "recent_meals": [m.model_dump(mode="json") for m in request.recent_meals],
             "history": [turn.model_dump(mode="json") for turn in request.history],
             "current_user_message": request.message.strip(),
@@ -319,3 +351,97 @@ def wellness_chat(
         disclaimer=_resolve_disclaimer(parsed.disclaimer, request.language),
         model=used_model,
     )
+
+
+def check_image_is_food(
+    image: Image.Image,
+    client: genai.Client | None = None,
+    supported_classes: list[str] | None = None,
+) -> tuple[bool, bool, str | None] | None:
+    """
+    Uses Gemini Vision to verify BOTH:
+      1. Whether the uploaded image depicts real edible food/drink (`is_food`), AND
+      2. Whether it belongs to one of the supported Pakistani food classes (`is_supported_dish`).
+
+    Returns:
+      - (True, True, subject) if the image is a supported Pakistani dish
+      - (True, False, subject) if the image is food, but NOT one of the supported classes (e.g. pizza, burger, apple)
+      - (False, False, subject) if the image is NOT a food item (e.g. lantern, flowers, selfie, logo, object)
+      - None if Gemini is unconfigured or temporarily unreachable (caller falls back to PyTorch OOD check)
+    """
+    if client is None and not settings.gemini_configured:
+        return None
+
+    try:
+        active_client = client or get_gemini_client()
+        rgb = image.convert("RGB")
+        rgb.thumbnail((384, 384))
+        buf = io.BytesIO()
+        rgb.save(buf, format="JPEG", quality=75)
+        jpeg_bytes = buf.getvalue()
+
+        classes_list = supported_classes
+        if not classes_list:
+            from app.ml.model_loader import food_model
+            classes_list = food_model.classes
+
+        formatted_classes = ", ".join(
+            c.replace("_", " ") for c in (classes_list or [])
+        )
+
+        system_instruction = (
+            "You are a strict food and dish-scope validator for Ghiza-o-Sehat, a Pakistani nutrition app. "
+            "First, set is_food=true ONLY if the primary subject of the image is real edible food or a beverage. "
+            "Set is_food=false and is_supported_dish=false for lanterns, lamps, fire, flowers, plants, people, "
+            "selfies, animals, vehicles, furniture, electronics, clothes, toys, cartoons, drawings, logos, "
+            "documents, screenshots, landscapes, solid color tiles, or any non-food object.\n"
+            "Second, our visual classifier is ONLY trained on these 36 Pakistani/South Asian dishes: "
+            f"[{formatted_classes}]. "
+            "Set is_supported_dish=true ONLY if the food in the image clearly matches or is a close visual variant "
+            "of one of those 36 dishes (for example, pulao/biryani, chicken/mutton karahi, dal/lentils, roti/chapati, "
+            "paratha, naan, kebab, tikka, curry/salan, samosa, pakora, chaat, halwa, gulab jamun, jalebi, ras malai, chai). "
+            "Set is_supported_dish=false if it is a food clearly OUTSIDE those 36 dishes (such as pizza, burger, "
+            "pasta, spaghetti, noodles, sushi, ramen, tacos, sandwich, hot dog, french fries, steak, fried egg, "
+            "pancakes, waffles, donut, cake, pastry, ice cream, chocolate bar, raw fruits like apple/banana/mango, "
+            "plain coffee/soda/water, or Western salads/soups). "
+            "Always set detected_subject to a short 1-3 word English name of what is actually shown."
+        )
+
+        candidates = settings.gemini_model_candidates or [settings.GEMINI_MODEL]
+        for index, model_name in enumerate(candidates):
+            try:
+                response = active_client.models.generate_content(
+                    model=model_name,
+                    contents=[
+                        types.Part.from_bytes(data=jpeg_bytes, mime_type="image/jpeg"),
+                        (
+                            "Is this image real edible food, and does it match one of the 36 supported "
+                            "Pakistani dishes? Respond strictly as JSON."
+                        ),
+                    ],
+                    config=types.GenerateContentConfig(
+                        system_instruction=system_instruction,
+                        temperature=0.0,
+                        response_mime_type="application/json",
+                        response_schema=_FoodValidationModelOutput,
+                    ),
+                )
+                parsed = getattr(response, "parsed", None)
+                if isinstance(parsed, _FoodValidationModelOutput):
+                    subject = parsed.detected_subject.strip() or None
+                    supported = bool(parsed.is_food and parsed.is_supported_dish)
+                    return bool(parsed.is_food), supported, subject
+                raw_text = (getattr(response, "text", None) or "").strip()
+                if raw_text:
+                    validated = _FoodValidationModelOutput.model_validate_json(raw_text)
+                    subject = validated.detected_subject.strip() or None
+                    supported = bool(validated.is_food and validated.is_supported_dish)
+                    return bool(validated.is_food), supported, subject
+            except Exception as exc:
+                if _should_try_fallback(exc, index < len(candidates) - 1):
+                    continue
+                return None
+    except Exception:
+        return None
+
+    return None

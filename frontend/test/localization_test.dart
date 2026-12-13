@@ -65,6 +65,9 @@ class _StubAuthService implements AuthService {
   }
 
   @override
+  Future<void> signInWithGoogle() async {}
+
+  @override
   Future<SignUpOutcome> signUp({
     required String displayName,
     required String email,

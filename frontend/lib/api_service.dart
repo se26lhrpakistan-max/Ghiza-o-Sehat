@@ -162,17 +162,19 @@ class ApiService {
         _activeBaseUrl = _normalizeUrl(baseUrl ?? defaultUrl),
         _isCustomUrl = baseUrl != null;
 
+  static const localUsbUrl = 'http://127.0.0.1:8000';
+
   static const cloudUrl =
       'https://ghiza-o-sehat-api.lemonsmoke-4b97030b.uaenorth.azurecontainerapps.io';
 
   static const defaultUrl = String.fromEnvironment(
     'API_BASE_URL',
-    defaultValue: cloudUrl,
+    defaultValue: localUsbUrl,
   );
 
   static const List<String> fallbackUrls = [
+    localUsbUrl,
     cloudUrl,
-    'http://127.0.0.1:8000',
     'http://192.168.1.7:8000',
     'http://10.0.2.2:8000',
   ];
@@ -253,8 +255,12 @@ class ApiService {
           if (candidate == _activeBaseUrl) continue;
           try {
             final testUri = Uri.parse('${_normalizeUrl(candidate)}/health');
-            final response =
-                await _client.get(testUri).timeout(const Duration(seconds: 2));
+            final isHttps = candidate.toLowerCase().startsWith('https://');
+            final response = await _client.get(testUri).timeout(
+                  isHttps
+                      ? const Duration(seconds: 25)
+                      : const Duration(seconds: 2),
+                );
             if (response.statusCode == 200) {
               _activeBaseUrl = candidate;
               return jsonDecode(response.body) as Map<String, dynamic>;
@@ -283,8 +289,12 @@ class ApiService {
           if (candidate == _activeBaseUrl) continue;
           try {
             final testUri = Uri.parse('${_normalizeUrl(candidate)}/classes');
-            final response =
-                await _client.get(testUri).timeout(const Duration(seconds: 2));
+            final isHttps = candidate.toLowerCase().startsWith('https://');
+            final response = await _client.get(testUri).timeout(
+                  isHttps
+                      ? const Duration(seconds: 25)
+                      : const Duration(seconds: 2),
+                );
             if (response.statusCode == 200) {
               _activeBaseUrl = candidate;
               final data = jsonDecode(response.body) as Map<String, dynamic>;

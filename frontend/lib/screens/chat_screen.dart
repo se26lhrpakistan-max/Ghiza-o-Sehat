@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../api_service.dart';
+import '../l10n/app_language.dart';
 import '../l10n/app_strings.dart';
 import '../services/meal_service.dart';
 import '../widgets/hover_pop.dart';
@@ -63,6 +64,7 @@ class _ChatScreenState extends State<ChatScreen> {
   late final ApiService _api;
   late final bool _ownsApi;
   late String _language;
+  String? _lastObservedScopeLanguage;
   final TextEditingController _inputController = TextEditingController();
   final ScrollController _scrollController = ScrollController();
 
@@ -82,10 +84,87 @@ class _ChatScreenState extends State<ChatScreen> {
   }
 
   @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    final scopeLang = AppLanguageScope.maybeOf(context)?.language.code;
+    if (scopeLang != null && _lastObservedScopeLanguage != scopeLang) {
+      final previousLang = _lastObservedScopeLanguage;
+      _lastObservedScopeLanguage = scopeLang;
+      final normalized = normalizeAiLanguage(scopeLang);
+      if (_language != normalized) {
+        _language = normalized;
+        if (previousLang != null && _messages.isNotEmpty && !_sending) {
+          WidgetsBinding.instance.addPostFrameCallback((_) {
+            if (mounted) _regenerateLastReplyInCurrentLanguage();
+          });
+        }
+      }
+    }
+  }
+
+  @override
   void didUpdateWidget(covariant ChatScreen oldWidget) {
     super.didUpdateWidget(oldWidget);
     if (oldWidget.preferredLanguage != widget.preferredLanguage) {
-      _language = normalizeAiLanguage(widget.preferredLanguage);
+      final normalized = normalizeAiLanguage(widget.preferredLanguage);
+      if (_language != normalized) {
+        _language = normalized;
+        if (_messages.isNotEmpty && !_sending) {
+          WidgetsBinding.instance.addPostFrameCallback((_) {
+            if (mounted) _regenerateLastReplyInCurrentLanguage();
+          });
+        }
+      }
+    }
+  }
+
+  Future<void> _regenerateLastReplyInCurrentLanguage() async {
+    if (_sending || _messages.isEmpty) return;
+    final lastUserIndex = _messages.lastIndexWhere((m) => m.role == 'user');
+    if (lastUserIndex < 0) return;
+    final lastUserText = _messages[lastUserIndex].content;
+    final targetLang = _language;
+
+    setState(() {
+      if (_messages.isNotEmpty && _messages.last.role == 'assistant') {
+        _messages.removeLast();
+      }
+      _sending = true;
+      _errorMessage = null;
+    });
+    _scrollToBottom();
+
+    try {
+      final reply = await _api.chat(
+        message: lastUserText,
+        history: const [],
+        recentMeals: _includeRecentMeals ? _recentMeals : const [],
+        language: targetLang,
+      );
+      if (!mounted) return;
+      setState(() {
+        _messages.add(
+          _ChatMessageItem(
+            role: 'assistant',
+            content: reply.reply,
+            language: targetLang,
+            disclaimer: reply.disclaimer,
+            followUps: reply.suggestedFollowUps,
+          ),
+        );
+      });
+      _scrollToBottom();
+    } on ApiException catch (e) {
+      if (!mounted) return;
+      setState(() => _errorMessage = e.message);
+    } catch (_) {
+      if (!mounted) return;
+      setState(() {
+        _errorMessage =
+            'Could not reach the wellness coach right now. Please try again.';
+      });
+    } finally {
+      if (mounted) setState(() => _sending = false);
     }
   }
 
@@ -200,6 +279,7 @@ class _ChatScreenState extends State<ChatScreen> {
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     final s = context.l10n;
+    final hasGlobalLanguageSwitcher = AppLanguageScope.maybeOf(context) != null;
     final starters = _starterPrompts[_language] ?? _starterPrompts['en']!;
 
     final body = Column(
@@ -232,32 +312,36 @@ class _ChatScreenState extends State<ChatScreen> {
                     ),
                 ],
               ),
-              const SizedBox(height: 6),
-              Wrap(
-                spacing: 8,
-                runSpacing: 6,
-                crossAxisAlignment: WrapCrossAlignment.center,
-                children: [
-                  for (final entry in kAiLanguageLabels.entries)
-                    ChoiceChip(
-                      key: Key('chatLangChip_${entry.key}'),
-                      label: Text(entry.value),
-                      selected: _language == entry.key,
-                      onSelected: _sending
-                          ? null
-                          : (_) => setState(() => _language = entry.key),
-                    ),
-                  if (_recentMeals.isNotEmpty)
-                    FilterChip(
-                      key: const Key('chatRecentMealsToggle'),
-                      label: Text(s.recentMealsChip(_recentMeals.length)),
-                      selected: _includeRecentMeals,
-                      onSelected: _sending
-                          ? null
-                          : (val) => setState(() => _includeRecentMeals = val),
-                    ),
-                ],
-              ),
+              if (!hasGlobalLanguageSwitcher || _recentMeals.isNotEmpty) ...[
+                const SizedBox(height: 6),
+                Wrap(
+                  spacing: 8,
+                  runSpacing: 6,
+                  crossAxisAlignment: WrapCrossAlignment.center,
+                  children: [
+                    if (!hasGlobalLanguageSwitcher)
+                      for (final entry in kAiLanguageLabels.entries)
+                        ChoiceChip(
+                          key: Key('chatLangChip_${entry.key}'),
+                          label: Text(entry.value),
+                          selected: _language == entry.key,
+                          onSelected: _sending
+                              ? null
+                              : (_) => setState(() => _language = entry.key),
+                        ),
+                    if (_recentMeals.isNotEmpty)
+                      FilterChip(
+                        key: const Key('chatRecentMealsToggle'),
+                        label: Text(s.recentMealsChip(_recentMeals.length)),
+                        selected: _includeRecentMeals,
+                        onSelected: _sending
+                            ? null
+                            : (val) =>
+                                setState(() => _includeRecentMeals = val),
+                      ),
+                  ],
+                ),
+              ],
               const SizedBox(height: 8),
               Container(
                 padding: const EdgeInsets.all(10),
@@ -313,21 +397,60 @@ class _ChatScreenState extends State<ChatScreen> {
                             ),
                             const SizedBox(height: 12),
                             for (var i = 0; i < starters.length; i++) ...[
-                              ActionChip(
-                                key: Key('chatStarterChip_$i'),
-                                avatar: const Icon(Icons.auto_awesome, size: 16),
-                                label: SizedBox(
-                                  width: double.infinity,
-                                  child: Text(
-                                    starters[i],
-                                    textDirection: _language == 'ur'
-                                        ? TextDirection.rtl
-                                        : TextDirection.ltr,
+                              Material(
+                                color: const Color(0xFFF7F8F3),
+                                borderRadius: BorderRadius.circular(14),
+                                child: InkWell(
+                                  key: Key('chatStarterChip_$i'),
+                                  borderRadius: BorderRadius.circular(14),
+                                  onTap: _sending
+                                      ? null
+                                      : () => _sendMessage(starters[i]),
+                                  child: Container(
+                                    width: double.infinity,
+                                    padding: const EdgeInsets.symmetric(
+                                      horizontal: 12,
+                                      vertical: 11,
+                                    ),
+                                    decoration: BoxDecoration(
+                                      borderRadius: BorderRadius.circular(14),
+                                      border: Border.all(
+                                        color: theme.colorScheme.outlineVariant,
+                                      ),
+                                    ),
+                                    child: Directionality(
+                                      textDirection: _language == 'ur'
+                                          ? TextDirection.rtl
+                                          : TextDirection.ltr,
+                                      child: Row(
+                                        crossAxisAlignment:
+                                            CrossAxisAlignment.start,
+                                        children: [
+                                          Padding(
+                                            padding: const EdgeInsets.only(top: 2),
+                                            child: Icon(
+                                              Icons.auto_awesome,
+                                              size: 16,
+                                              color: theme.colorScheme.primary,
+                                            ),
+                                          ),
+                                          const SizedBox(width: 10),
+                                          Expanded(
+                                            child: Text(
+                                              starters[i],
+                                              softWrap: true,
+                                              style: theme.textTheme.bodyMedium
+                                                  ?.copyWith(
+                                                fontWeight: FontWeight.w500,
+                                                height: 1.35,
+                                              ),
+                                            ),
+                                          ),
+                                        ],
+                                      ),
+                                    ),
                                   ),
                                 ),
-                                onPressed: _sending
-                                    ? null
-                                    : () => _sendMessage(starters[i]),
                               ),
                               if (i < starters.length - 1)
                                 const SizedBox(height: 8),
@@ -414,19 +537,47 @@ class _ChatScreenState extends State<ChatScreen> {
                               if (isLatestAssistant &&
                                   item.followUps.isNotEmpty) ...[
                                 const SizedBox(height: 8),
-                                Wrap(
-                                  spacing: 6,
-                                  runSpacing: 6,
+                                Column(
+                                  crossAxisAlignment: CrossAxisAlignment.stretch,
                                   children: [
                                     for (final followUp in item.followUps)
-                                      ActionChip(
-                                        label: Text(
-                                          followUp,
-                                          style: theme.textTheme.labelSmall,
+                                      Padding(
+                                        padding:
+                                            const EdgeInsets.only(bottom: 6),
+                                        child: Material(
+                                          color: Colors.white,
+                                          borderRadius:
+                                              BorderRadius.circular(12),
+                                          child: InkWell(
+                                            borderRadius:
+                                                BorderRadius.circular(12),
+                                            onTap: _sending
+                                                ? null
+                                                : () => _sendMessage(followUp),
+                                            child: Container(
+                                              padding:
+                                                  const EdgeInsets.symmetric(
+                                                horizontal: 10,
+                                                vertical: 8,
+                                              ),
+                                              decoration: BoxDecoration(
+                                                borderRadius:
+                                                    BorderRadius.circular(12),
+                                                border: Border.all(
+                                                  color: theme.colorScheme
+                                                      .outlineVariant,
+                                                ),
+                                              ),
+                                              child: Text(
+                                                followUp,
+                                                softWrap: true,
+                                                style: theme
+                                                    .textTheme.labelMedium
+                                                    ?.copyWith(height: 1.3),
+                                              ),
+                                            ),
+                                          ),
                                         ),
-                                        onPressed: _sending
-                                            ? null
-                                            : () => _sendMessage(followUp),
                                       ),
                                   ],
                                 ),

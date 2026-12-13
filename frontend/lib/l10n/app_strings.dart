@@ -70,10 +70,17 @@ class AppStrings {
   String get password => _t(en: 'Password', ur: 'پاس ورڈ', romanUr: 'Password');
   String get confirmPassword => _t(en: 'Confirm password', ur: 'پاس ورڈ کی تصدیق کریں', romanUr: 'Password ki tasdeeq karein');
   String get displayName => _t(en: 'Display name', ur: 'آپ کا نام', romanUr: 'Aap ka naam');
+  String get displayNameHint => _t(en: 'Name', ur: 'نام', romanUr: 'Name');
   String get preferredLanguage => _t(en: 'Preferred language', ur: 'پسندیدہ زبان', romanUr: 'Pasandeeda zaban');
   String get showPassword => _t(en: 'Show password', ur: 'پاس ورڈ دکھائیں', romanUr: 'Password dikhayein');
   String get hidePassword => _t(en: 'Hide password', ur: 'پاس ورڈ چھپائیں', romanUr: 'Password chhupayein');
   String get signIn => _t(en: 'Sign in', ur: 'سائن ان کریں', romanUr: 'Sign in karein');
+  String get continueWithGoogle => _t(
+        en: 'Continue with Google',
+        ur: 'گوگل کے ساتھ جاری رکھیں',
+        romanUr: 'Google ke sath jari rakhein',
+      );
+  String get orDivider => _t(en: 'or', ur: 'یا', romanUr: 'ya');
   String get createAccount => _t(en: 'Create account', ur: 'اکاؤنٹ بنائیں', romanUr: 'Account banayein');
   String get createYourAccount => _t(en: 'Create your account', ur: 'اپنا اکاؤنٹ بنائیں', romanUr: 'Apna account banayein');
   String get dontHaveAccount => _t(en: "Don't have an account?", ur: 'کیا آپ کا اکاؤنٹ نہیں ہے؟', romanUr: 'Kya aap ka account nahi hai?');
@@ -131,14 +138,24 @@ class AppStrings {
         romanUr: 'Kya aap ke paas recovery code hai?',
       );
   String get recoveryCodeLabel => _t(
-        en: 'Recovery code (from email)',
-        ur: 'ریکوری کوڈ (ای میل سے)',
-        romanUr: 'Recovery code (email se)',
+        en: 'Recovery code or reset link',
+        ur: 'ریکوری کوڈ یا ری سیٹ لنک',
+        romanUr: 'Recovery code ya reset link',
+      );
+  String get recoveryCodeHint => _t(
+        en: 'Paste reset link or 6-digit code',
+        ur: 'ری سیٹ لنک یا 6 ہندسوں کا کوڈ پیسٹ کریں',
+        romanUr: 'Reset link ya 6-digit code paste karein',
+      );
+  String get recoveryCodeHelper => _t(
+        en: 'If the email link opens a localhost page, copy that URL and paste it here.',
+        ur: 'اگر ای میل لنک localhost کھولے تو اس کا لنک کاپی کر کے یہاں پیسٹ کریں۔',
+        romanUr: 'Agar email link localhost khole to us ka URL copy kar ke yahan paste karein.',
       );
   String get enterRecoveryCodeError => _t(
-        en: 'Enter the recovery code from your email.',
-        ur: 'اپنے ای میل سے ریکوری کوڈ درج کریں۔',
-        romanUr: 'Apne email se recovery code darj karein.',
+        en: 'Paste the reset link or enter the recovery code from your email.',
+        ur: 'اپنے ای میل سے ری سیٹ لنک پیسٹ کریں یا ریکوری کوڈ درج کریں۔',
+        romanUr: 'Apne email se reset link paste karein ya recovery code darj karein.',
       );
   String get newPasswordLabel => _t(
         en: 'New password',
@@ -164,6 +181,11 @@ class AppStrings {
         en: 'Resend email',
         ur: 'ای میل دوبارہ بھیجیں',
         romanUr: 'Email dobara bhejein',
+      );
+  String deviceLockedMessage(String remaining) => _t(
+        en: 'Too many failed attempts on this device. Please wait $remaining before trying again.',
+        ur: 'اس ڈیوائس پر بہت زیادہ ناکام کوششیں ہو چکی ہیں۔ دوبارہ کوشش سے پہلے $remaining انتظار کریں۔',
+        romanUr: 'Is device par bohat zyada nakam koshishein ho chuki hain. Dobara koshish se pehle $remaining intezar karein.',
       );
   String get supabaseConfigBanner => _t(
         en: 'Pass SUPABASE_URL and SUPABASE_ANON_KEY via --dart-define when running.',
@@ -235,6 +257,16 @@ class AppStrings {
   String get configureServerUrl => _t(en: 'Configure server URL', ur: 'سرور یو آر ایل سیٹ کریں', romanUr: 'Server URL set karein');
   String get selectFoodPhoto => _t(en: 'Select food photograph', ur: 'کھانے کی تصویر منتخب کریں', romanUr: 'Khane ki tasveer chunein');
   String get takePhotoCamera => _t(en: 'Take photo with camera', ur: 'کیمرے سے تصویر لیں', romanUr: 'Camera se tasveer lein');
+  String get notAFoodItemError => _t(
+        en: "It's not a food item. Please change the image and upload a food photo.",
+        ur: 'یہ کھانے کی چیز نہیں ہے۔ براہ کرم تصویر تبدیل کریں اور کھانے کی تصویر اپ لوڈ کریں۔',
+        romanUr: 'Yeh khane ki cheez nahi hai. Meherbani kar ke tasveer tabdeel karein aur khane ki photo upload karein.',
+      );
+  String get unsupportedFoodItemError => _t(
+        en: 'This image does not match any of the 36 Pakistani dishes the model is trained on. Please upload a clear photo of a supported Pakistani meal.',
+        ur: 'یہ تصویر ان 36 پاکستانی کھانوں میں سے کسی سے میل نہیں کھاتی جن پر ماڈل کی تربیت ہوئی ہے۔ براہ کرم سپورٹڈ پاکستانی کھانے کی واضح تصویر اپ لوڈ کریں۔',
+        romanUr: 'Yeh tasveer un 36 Pakistani khanon mein se kisi se match nahi karti jin par model trained hai. Meherbani kar ke supported Pakistani khane ki wazeh tasveer upload karein.',
+      );
   String photoLabel(String name) => _t(en: 'Photo: $name', ur: 'تصویر: $name', romanUr: 'Tasveer: $name');
   String predictionTitle(String food) => _t(
         en: 'Prediction: $food',
@@ -459,9 +491,9 @@ class AppStrings {
         romanUr: 'Rozmarra Pakistani khano ke baare mein poochein',
       );
   String get chatEmptySubtitle => _t(
-        en: 'Choose English, اردو, or Roman Urdu above and tap a question or type your own.',
-        ur: 'اوپر سے English، اردو یا Roman Urdu منتخب کریں اور سوال پر ٹیپ کریں یا خود لکھیں۔',
-        romanUr: 'Upar se English, اردو ya Roman Urdu chunein aur sawal par tap karein ya khud likhein.',
+        en: 'Tap a suggested question below or type your own.',
+        ur: 'نیچے دیے گئے کسی سوال پر ٹیپ کریں یا اپنا سوال لکھیں۔',
+        romanUr: 'Neeche diye gaye sawal par tap karein ya apna sawal likhein.',
       );
   String get coachThinking => _t(en: 'Coach is thinking...', ur: 'کوچ سوچ رہا ہے...', romanUr: 'Coach soch raha hai...');
   String get chatInputHint => _t(

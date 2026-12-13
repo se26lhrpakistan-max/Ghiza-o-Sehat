@@ -37,4 +37,20 @@ class PredictResponse(BaseModel):
     top3: list[ClassPrediction] = Field(..., description="Top 3 predictions with confidence scores")
     model_version: str = Field(..., description="Active model version tag")
     needs_confirmation: bool = Field(default=True, description="Always true: human confirmation required")
+    is_food: bool = Field(
+        default=True,
+        description="Whether the uploaded image is accepted as a supported food item",
+    )
+    is_supported_dish: bool = Field(
+        default=True,
+        description="Whether the uploaded image matches one of the trained Pakistani food classes",
+    )
+    detected_subject: str | None = Field(
+        default=None,
+        description="Short label of what was detected when an image is rejected",
+    )
+    rejection_reason: str | None = Field(
+        default=None,
+        description="User-facing error message when the image is rejected",
+    )
 

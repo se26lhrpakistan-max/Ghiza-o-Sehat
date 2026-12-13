@@ -1,8 +1,12 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 
 import '../l10n/app_language.dart';
 import '../l10n/app_strings.dart';
 import '../services/auth_service.dart';
+import '../services/device_auth_throttle.dart';
+import '../widgets/google_sign_in_button.dart';
 
 class RegisterScreen extends StatefulWidget {
   const RegisterScreen({
@@ -31,6 +35,7 @@ class _RegisterScreenState extends State<RegisterScreen> {
   bool _obscureConfirm = true;
   bool _busy = false;
   String? _error;
+  Timer? _lockoutTimer;
 
   static final _emailPattern = RegExp(r'^[^@\s]+@[^@\s]+\.[^@\s]+$');
 
@@ -41,7 +46,35 @@ class _RegisterScreenState extends State<RegisterScreen> {
   };
 
   @override
+  void initState() {
+    super.initState();
+    _syncLockout();
+  }
+
+  void _syncLockout() {
+    final rem = DeviceAuthThrottle.instance.remainingLockout();
+    _lockoutTimer?.cancel();
+    if (rem != null) {
+      _lockoutTimer = Timer.periodic(const Duration(seconds: 1), (_) {
+        if (!mounted) return;
+        final next = DeviceAuthThrottle.instance.remainingLockout();
+        setState(() {
+          if (next == null) {
+            _lockoutTimer?.cancel();
+            _error = null;
+          } else {
+            _error = context.l10n.deviceLockedMessage(
+              DeviceAuthThrottle.formatRemaining(next),
+            );
+          }
+        });
+      });
+    }
+  }
+
+  @override
   void dispose() {
+    _lockoutTimer?.cancel();
     _nameController.dispose();
     _emailController.dispose();
     _passwordController.dispose();
@@ -51,6 +84,17 @@ class _RegisterScreenState extends State<RegisterScreen> {
 
   Future<void> _submit() async {
     FocusScope.of(context).unfocus();
+    final activeLock = DeviceAuthThrottle.instance.remainingLockout();
+    if (activeLock != null) {
+      setState(
+        () => _error = context.l10n.deviceLockedMessage(
+          DeviceAuthThrottle.formatRemaining(activeLock),
+        ),
+      );
+      _syncLockout();
+      return;
+    }
+
     setState(() => _error = null);
     if (!(_formKey.currentState?.validate() ?? false)) return;
 
@@ -62,7 +106,39 @@ class _RegisterScreenState extends State<RegisterScreen> {
         password: _passwordController.text,
         preferredLanguage: _preferredLanguage,
       );
+      DeviceAuthThrottle.instance.reset();
       if (mounted) widget.onRegistered(outcome);
+    } catch (error) {
+      final locked = DeviceAuthThrottle.instance.recordFailure();
+      if (mounted) {
+        if (locked != null) {
+          setState(
+            () => _error = context.l10n.deviceLockedMessage(
+              DeviceAuthThrottle.formatRemaining(locked),
+            ),
+          );
+          _syncLockout();
+        } else {
+          setState(
+            () => _error = error is AuthFailure
+                ? error.message
+                : context.l10n.registerFailed,
+          );
+        }
+      }
+    } finally {
+      if (mounted) setState(() => _busy = false);
+    }
+  }
+
+  Future<void> _signInWithGoogle() async {
+    FocusScope.of(context).unfocus();
+    setState(() {
+      _error = null;
+      _busy = true;
+    });
+    try {
+      await widget.auth.signInWithGoogle();
     } catch (error) {
       if (mounted) {
         setState(
@@ -179,7 +255,7 @@ class _RegisterScreenState extends State<RegisterScreen> {
                               autofillHints: const [AutofillHints.name],
                               decoration: InputDecoration(
                                 labelText: s.displayName,
-                                hintText: 'Ayesha Khan',
+                                hintText: s.displayNameHint,
                                 prefixIcon: const Icon(Icons.person_outline),
                                 border: const OutlineInputBorder(),
                               ),
@@ -343,6 +419,15 @@ class _RegisterScreenState extends State<RegisterScreen> {
                                       ),
                                     )
                                   : Text(s.createAccount),
+                            ),
+                            const SizedBox(height: 14),
+                            AuthOrDivider(label: s.orDivider),
+                            const SizedBox(height: 14),
+                            GoogleSignInButton(
+                              key: const Key('continueWithGoogleRegisterButton'),
+                              label: s.continueWithGoogle,
+                              loading: _busy,
+                              onPressed: _busy ? null : _signInWithGoogle,
                             ),
                           ],
                         ),

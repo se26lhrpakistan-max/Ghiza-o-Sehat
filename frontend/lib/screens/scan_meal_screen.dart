@@ -37,6 +37,7 @@ class MealScreen extends StatefulWidget {
     this.onPhotoScanned,
     this.onViewHistory,
     this.onClassesLoaded,
+    this.resetToken = 0,
   });
 
   final ApiService? api;
@@ -50,6 +51,7 @@ class MealScreen extends StatefulWidget {
   final void Function(String foodName, Uint8List photoBytes)? onPhotoScanned;
   final VoidCallback? onViewHistory;
   final ValueChanged<List<String>>? onClassesLoaded;
+  final int resetToken;
 
   @override
   State<MealScreen> createState() => _MealScreenState();
@@ -90,8 +92,14 @@ class _MealScreenState extends State<MealScreen> {
     super.didChangeDependencies();
     final appLang = AppLanguageScope.languageOf(context);
     if (_lastObservedAppLanguage != appLang) {
+      final previous = _lastObservedAppLanguage;
       _lastObservedAppLanguage = appLang;
       _explainLanguage = appLang.code;
+      if (previous != null && _explanation != null && !_explaining) {
+        WidgetsBinding.instance.addPostFrameCallback((_) {
+          if (mounted) _explainMeal();
+        });
+      }
     }
   }
 
@@ -112,6 +120,14 @@ class _MealScreenState extends State<MealScreen> {
   void initState() {
     super.initState();
     _loadClasses();
+  }
+
+  @override
+  void didUpdateWidget(covariant MealScreen oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (widget.resetToken != oldWidget.resetToken) {
+      _resetMeal();
+    }
   }
 
   bool get _canConfirmFood =>
@@ -215,6 +231,43 @@ class _MealScreenState extends State<MealScreen> {
         try {
           final prediction = await _api.predict(photo);
           if (!mounted) return;
+          final isFood = prediction['is_food'] != false;
+          final isSupportedDish = prediction['is_supported_dish'] != false;
+          final topConfidence =
+              (prediction['confidence'] as num?)?.toDouble() ?? 0.0;
+          final top3 = (prediction['top3'] as List<dynamic>?) ?? const [];
+          final secondConfidence = top3.length >= 2 && top3[1] is Map
+              ? ((top3[1] as Map)['confidence'] as num?)?.toDouble() ?? 0.0
+              : 0.0;
+          final confidenceGap = topConfidence - secondConfidence;
+          final hasServerFoodGate = prediction.containsKey('is_food');
+          final isLegacyLowConfidenceOod = !hasServerFoodGate &&
+              (topConfidence < 48.0 ||
+                  (topConfidence < 60.0 && confidenceGap < 15.0));
+          final isExtremeLowConfidence = topConfidence < 35.0;
+
+          if (!isFood ||
+              !isSupportedDish ||
+              isLegacyLowConfidenceOod ||
+              isExtremeLowConfidence) {
+            final serverReason =
+                (prediction['rejection_reason'] as String?)?.trim();
+            setState(() {
+              _processingPhoto = false;
+              _prediction = null;
+              _food = null;
+              _photoName = null;
+              _photoBytes = null;
+              _photoMimeType = null;
+              _error = (serverReason != null && serverReason.isNotEmpty)
+                  ? serverReason
+                  : (!isFood
+                      ? context.l10n.notAFoodItemError
+                      : context.l10n.unsupportedFoodItemError);
+            });
+            _scrollToTop();
+            return;
+          }
           final predictedFood = prediction['prediction'] as String;
           LocalMealPhotoStore.saveForFood(predictedFood, bytes);
           widget.onPhotoScanned?.call(predictedFood, bytes);
@@ -376,6 +429,7 @@ class _MealScreenState extends State<MealScreen> {
 
   void _resetMeal() {
     setState(() {
+      _processingPhoto = false;
       _photoName = null;
       _photoBytes = null;
       _photoMimeType = null;
@@ -393,6 +447,7 @@ class _MealScreenState extends State<MealScreen> {
       _selectedPortionContext = null;
       _weight.clear();
     });
+    _scrollToTop();
   }
 
   @override
@@ -492,22 +547,24 @@ class _MealScreenState extends State<MealScreen> {
             ),
           ],
         ),
-        const SizedBox(height: 8),
-        Wrap(
-          spacing: 8,
-          runSpacing: 6,
-          children: [
-            for (final entry in kAiLanguageLabels.entries)
-              ChoiceChip(
-                key: Key('mealLangChip_${entry.key}'),
-                label: Text(entry.value),
-                selected: _explainLanguage == entry.key,
-                onSelected: _explaining
-                    ? null
-                    : (_) => setState(() => _explainLanguage = entry.key),
-              ),
-          ],
-        ),
+        if (AppLanguageScope.maybeOf(context) == null) ...[
+          const SizedBox(height: 8),
+          Wrap(
+            spacing: 8,
+            runSpacing: 6,
+            children: [
+              for (final entry in kAiLanguageLabels.entries)
+                ChoiceChip(
+                  key: Key('mealLangChip_${entry.key}'),
+                  label: Text(entry.value),
+                  selected: _explainLanguage == entry.key,
+                  onSelected: _explaining
+                      ? null
+                      : (_) => setState(() => _explainLanguage = entry.key),
+                ),
+            ],
+          ),
+        ],
         const SizedBox(height: 10),
         FilledButton.tonalIcon(
           key: const Key('explainMealButton'),
@@ -599,6 +656,36 @@ class _MealScreenState extends State<MealScreen> {
     return formatFoodLabel(food);
   }
 
+  void _goToStep(int targetStep) {
+    if (_busy) return;
+    if (targetStep == 0) {
+      _resetMeal();
+      return;
+    }
+    if (targetStep == 1 && _prediction != null) {
+      setState(() {
+        _confirmed = false;
+        _result = null;
+        _saved = false;
+        _explanation = null;
+        _explainError = null;
+        _error = null;
+      });
+      _scrollToTop();
+      return;
+    }
+    if (targetStep == 2 && _confirmed && _canConfirmFood) {
+      setState(() {
+        _result = null;
+        _saved = false;
+        _explanation = null;
+        _explainError = null;
+        _error = null;
+      });
+      _scrollToTop();
+    }
+  }
+
   Widget _buildStepIndicator(BuildContext context) {
     final colors = Theme.of(context).colorScheme;
     final labels = context.l10n.scanSteps;
@@ -608,29 +695,34 @@ class _MealScreenState extends State<MealScreen> {
       children: [
         for (var i = 0; i < labels.length; i++) ...[
           Expanded(
-            child: Container(
-              padding: const EdgeInsets.symmetric(vertical: 6, horizontal: 4),
-              decoration: BoxDecoration(
-                color: i < current
-                    ? colors.primaryContainer
-                    : i == current
-                        ? colors.primary
-                        : colors.surfaceContainerHighest,
-                borderRadius: BorderRadius.circular(10),
-              ),
-              child: Text(
-                labels[i],
-                textAlign: TextAlign.center,
-                maxLines: 1,
-                overflow: TextOverflow.ellipsis,
-                style: Theme.of(context).textTheme.labelSmall?.copyWith(
-                      fontWeight: FontWeight.w600,
-                      color: i < current
-                          ? colors.onPrimaryContainer
-                          : i == current
-                              ? colors.onPrimary
-                              : colors.onSurfaceVariant,
-                    ),
+            child: InkWell(
+              key: Key('scanStepPill_$i'),
+              borderRadius: BorderRadius.circular(10),
+              onTap: (!_busy && i < current) ? () => _goToStep(i) : null,
+              child: Container(
+                padding: const EdgeInsets.symmetric(vertical: 6, horizontal: 4),
+                decoration: BoxDecoration(
+                  color: i < current
+                      ? colors.primaryContainer
+                      : i == current
+                          ? colors.primary
+                          : colors.surfaceContainerHighest,
+                  borderRadius: BorderRadius.circular(10),
+                ),
+                child: Text(
+                  labels[i],
+                  textAlign: TextAlign.center,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: Theme.of(context).textTheme.labelSmall?.copyWith(
+                        fontWeight: FontWeight.w600,
+                        color: i < current
+                            ? colors.onPrimaryContainer
+                            : i == current
+                                ? colors.onPrimary
+                                : colors.onSurfaceVariant,
+                      ),
+                ),
               ),
             ),
           ),
@@ -848,24 +940,40 @@ class _MealScreenState extends State<MealScreen> {
     List<String> dropdownItems,
   ) {
     return [
-      Row(
-        mainAxisAlignment: MainAxisAlignment.spaceBetween,
+      Text(
+        s.scanConfirmTitle,
+        style: theme.textTheme.titleLarge?.copyWith(
+          fontWeight: FontWeight.w800,
+        ),
+      ),
+      const SizedBox(height: 8),
+      Wrap(
+        spacing: 8,
+        runSpacing: 8,
+        crossAxisAlignment: WrapCrossAlignment.center,
         children: [
-          Expanded(
-            child: Text(
-              s.scanConfirmTitle,
-              style: theme.textTheme.titleLarge?.copyWith(
-                fontWeight: FontWeight.w800,
-              ),
-            ),
-          ),
-          TextButton.icon(
+          OutlinedButton.icon(
             key: const Key('selectPhoto'),
             onPressed: _busy
                 ? null
                 : () => _selectPhoto(source: ImageSource.gallery),
-            icon: const Icon(Icons.photo_library_outlined, size: 18),
+            icon: const Icon(Icons.photo_library_outlined, size: 17),
             label: Text(s.selectFoodPhoto),
+          ),
+          if (widget.pickPhoto == null)
+            IconButton.filledTonal(
+              key: const Key('takePhotoCameraConfirm'),
+              tooltip: s.takePhotoCamera,
+              onPressed: _busy
+                  ? null
+                  : () => _selectPhoto(source: ImageSource.camera),
+              icon: const Icon(Icons.camera_alt_outlined, size: 19),
+            ),
+          TextButton.icon(
+            key: const Key('scanNewPhotoResetButton'),
+            onPressed: _busy ? null : _resetMeal,
+            icon: const Icon(Icons.refresh_rounded, size: 17),
+            label: Text(s.scanAnotherMeal),
           ),
         ],
       ),
@@ -1223,6 +1331,15 @@ class _MealScreenState extends State<MealScreen> {
           child: Text(s.estimateCalories),
         ),
       ),
+      const SizedBox(height: 8),
+      Center(
+        child: TextButton.icon(
+          key: const Key('scanAnotherFromPortionButton'),
+          onPressed: _busy ? null : _resetMeal,
+          icon: const Icon(Icons.refresh_rounded, size: 18),
+          label: Text(s.scanAnotherMeal),
+        ),
+      ),
     ];
   }
 
@@ -1410,16 +1527,15 @@ class _MealScreenState extends State<MealScreen> {
                   spacing: 8,
                   runSpacing: 8,
                   children: [
-                    if (_saved)
-                      HoverPop(
-                        scale: 1.04,
-                        child: OutlinedButton.icon(
-                          key: const Key('scanAnotherMealButton'),
-                          onPressed: _resetMeal,
-                          icon: const Icon(Icons.refresh),
-                          label: Text(s.scanAnotherMeal),
-                        ),
+                    HoverPop(
+                      scale: 1.04,
+                      child: OutlinedButton.icon(
+                        key: const Key('scanAnotherMealButton'),
+                        onPressed: _busy ? null : _resetMeal,
+                        icon: const Icon(Icons.refresh),
+                        label: Text(s.scanAnotherMeal),
                       ),
+                    ),
                     HoverPop(
                       scale: 1.04,
                       child: TextButton.icon(
@@ -1480,15 +1596,34 @@ class _MealScreenState extends State<MealScreen> {
             ],
             if (_error != null) ...[
               Container(
-                padding: const EdgeInsets.all(12),
+                padding: const EdgeInsets.all(14),
                 decoration: BoxDecoration(
-                  color: colors.errorContainer.withValues(alpha: 0.45),
-                  borderRadius: BorderRadius.circular(12),
+                  color: colors.errorContainer.withValues(alpha: 0.55),
+                  borderRadius: BorderRadius.circular(14),
+                  border: Border.all(
+                    color: colors.error.withValues(alpha: 0.35),
+                  ),
                 ),
-                child: Text(
-                  _error!,
-                  key: const Key('error'),
-                  style: TextStyle(color: colors.error),
+                child: Row(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Icon(
+                      Icons.error_outline_rounded,
+                      color: colors.error,
+                      size: 22,
+                    ),
+                    const SizedBox(width: 10),
+                    Expanded(
+                      child: Text(
+                        _error!,
+                        key: const Key('error'),
+                        style: TextStyle(
+                          color: colors.error,
+                          fontWeight: FontWeight.w600,
+                        ),
+                      ),
+                    ),
+                  ],
                 ),
               ),
               const SizedBox(height: 12),

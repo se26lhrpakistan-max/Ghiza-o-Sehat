@@ -1,8 +1,12 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 
 import '../l10n/app_language.dart';
 import '../l10n/app_strings.dart';
 import '../services/auth_service.dart';
+import '../services/device_auth_throttle.dart';
+import '../widgets/google_sign_in_button.dart';
 
 class LoginScreen extends StatefulWidget {
   const LoginScreen({
@@ -29,11 +33,43 @@ class _LoginScreenState extends State<LoginScreen> {
   bool _obscurePassword = true;
   bool _busy = false;
   String? _error;
+  Timer? _lockoutTimer;
+  Duration? _lockoutRemaining;
 
   static final _emailPattern = RegExp(r'^[^@\s]+@[^@\s]+\.[^@\s]+$');
 
   @override
+  void initState() {
+    super.initState();
+    _syncLockout();
+  }
+
+  void _syncLockout() {
+    final rem = DeviceAuthThrottle.instance.remainingLockout();
+    _lockoutRemaining = rem;
+    _lockoutTimer?.cancel();
+    if (rem != null) {
+      _lockoutTimer = Timer.periodic(const Duration(seconds: 1), (_) {
+        if (!mounted) return;
+        final next = DeviceAuthThrottle.instance.remainingLockout();
+        setState(() {
+          _lockoutRemaining = next;
+          if (next == null) {
+            _lockoutTimer?.cancel();
+            _error = null;
+          } else {
+            _error = context.l10n.deviceLockedMessage(
+              DeviceAuthThrottle.formatRemaining(next),
+            );
+          }
+        });
+      });
+    }
+  }
+
+  @override
   void dispose() {
+    _lockoutTimer?.cancel();
     _emailController.dispose();
     _passwordController.dispose();
     super.dispose();
@@ -59,6 +95,18 @@ class _LoginScreenState extends State<LoginScreen> {
 
   Future<void> _submit() async {
     FocusScope.of(context).unfocus();
+    final activeLock = DeviceAuthThrottle.instance.remainingLockout();
+    if (activeLock != null) {
+      setState(() {
+        _lockoutRemaining = activeLock;
+        _error = context.l10n.deviceLockedMessage(
+          DeviceAuthThrottle.formatRemaining(activeLock),
+        );
+      });
+      _syncLockout();
+      return;
+    }
+
     setState(() => _error = null);
     if (!(_formKey.currentState?.validate() ?? false)) return;
 
@@ -68,7 +116,40 @@ class _LoginScreenState extends State<LoginScreen> {
         email: _emailController.text.trim(),
         password: _passwordController.text,
       );
+      DeviceAuthThrottle.instance.reset();
       if (mounted) widget.onSignedIn(user);
+    } catch (error) {
+      final locked = DeviceAuthThrottle.instance.recordFailure();
+      if (mounted) {
+        if (locked != null) {
+          setState(() {
+            _lockoutRemaining = locked;
+            _error = context.l10n.deviceLockedMessage(
+              DeviceAuthThrottle.formatRemaining(locked),
+            );
+          });
+          _syncLockout();
+        } else {
+          setState(
+            () => _error = error is AuthFailure
+                ? error.message
+                : context.l10n.signInFailed,
+          );
+        }
+      }
+    } finally {
+      if (mounted) setState(() => _busy = false);
+    }
+  }
+
+  Future<void> _signInWithGoogle() async {
+    FocusScope.of(context).unfocus();
+    setState(() {
+      _error = null;
+      _busy = true;
+    });
+    try {
+      await widget.auth.signInWithGoogle();
     } catch (error) {
       if (mounted) {
         setState(
@@ -87,6 +168,10 @@ class _LoginScreenState extends State<LoginScreen> {
     final theme = Theme.of(context);
     final colors = theme.colorScheme;
     final s = context.l10n;
+    final activeLock = _lockoutRemaining;
+    final displayError = activeLock != null
+        ? s.deviceLockedMessage(DeviceAuthThrottle.formatRemaining(activeLock))
+        : _error;
 
     return Scaffold(
       body: SafeArea(
@@ -193,7 +278,7 @@ class _LoginScreenState extends State<LoginScreen> {
                               const SizedBox(height: 16),
                             ],
                             if (widget.infoMessage != null &&
-                                _error == null) ...[
+                                displayError == null) ...[
                               Container(
                                 key: const Key('authInfoBanner'),
                                 padding: const EdgeInsets.all(12),
@@ -223,7 +308,7 @@ class _LoginScreenState extends State<LoginScreen> {
                               ),
                               const SizedBox(height: 16),
                             ],
-                            if (_error != null) ...[
+                            if (displayError != null) ...[
                               Container(
                                 key: const Key('authError'),
                                 padding: const EdgeInsets.all(12),
@@ -241,7 +326,7 @@ class _LoginScreenState extends State<LoginScreen> {
                                     const SizedBox(width: 10),
                                     Expanded(
                                       child: Text(
-                                        _error!,
+                                        displayError,
                                         style: theme.textTheme.bodyMedium
                                             ?.copyWith(
                                               color: colors.onErrorContainer,
@@ -323,7 +408,7 @@ class _LoginScreenState extends State<LoginScreen> {
                             const SizedBox(height: 12),
                             FilledButton(
                               key: const Key('loginSubmitButton'),
-                              onPressed: _busy ? null : _submit,
+                              onPressed: (_busy || activeLock != null) ? null : _submit,
                               style: FilledButton.styleFrom(
                                 minimumSize: const Size.fromHeight(48),
                               ),
@@ -336,6 +421,15 @@ class _LoginScreenState extends State<LoginScreen> {
                                       ),
                                     )
                                   : Text(s.signIn),
+                            ),
+                            const SizedBox(height: 14),
+                            AuthOrDivider(label: s.orDivider),
+                            const SizedBox(height: 14),
+                            GoogleSignInButton(
+                              key: const Key('continueWithGoogleLoginButton'),
+                              label: s.continueWithGoogle,
+                              loading: _busy,
+                              onPressed: _busy ? null : _signInWithGoogle,
                             ),
                           ],
                         ),
@@ -569,7 +663,9 @@ class _ForgotPasswordDialogState extends State<_ForgotPasswordDialog> {
                     enabled: !_busy,
                     decoration: InputDecoration(
                       labelText: s.recoveryCodeLabel,
-                      hintText: '123456',
+                      hintText: s.recoveryCodeHint,
+                      helperText: s.recoveryCodeHelper,
+                      helperMaxLines: 2,
                       prefixIcon: const Icon(Icons.key_outlined),
                       border: const OutlineInputBorder(),
                     ),

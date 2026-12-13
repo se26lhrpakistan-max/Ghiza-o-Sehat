@@ -33,14 +33,14 @@ def create_test_image(format: str = "JPEG", size: tuple[int, int] = (250, 250), 
 # ---------------------------------------------------------------------------
 
 def test_health_endpoint(client: TestClient):
-    """Test GET /health returns 200 and confirms Model V2 readiness."""
+    """Test GET /health returns 200 and confirms Model V3 readiness."""
     response = client.get("/health")
     assert response.status_code == 200
 
     data = response.json()
     assert data["status"] == "healthy"
     assert data["model_ready"] is True
-    assert data["model_version"] == "v2"
+    assert data["model_version"] == "v3"
     assert data["classes_count"] == 36
     assert data["device"] == "cpu"
 
@@ -70,10 +70,13 @@ def test_classes_endpoint(client: TestClient):
     assert "nihari" in data["classes"]
     assert "karahi" in data["classes"]
 
-    # Confirm Model V1 baseline remains archived in backend/model/
+    # Confirm Model V1 and V2 baselines remain archived in backend/model/
     assert (settings.model_dir / "ghiza_efficientnet_b0_v1.pth").exists()
     assert (settings.model_dir / "food_classes.json").exists()
     assert (settings.model_dir / "model_metadata.json").exists()
+    assert (settings.model_dir / "ghiza_efficientnet_b0_v2.pth").exists()
+    assert (settings.model_dir / "food_classes_v2.json").exists()
+    assert (settings.model_dir / "model_metadata_v2.json").exists()
 
 
 # ---------------------------------------------------------------------------
@@ -100,7 +103,7 @@ def test_predict_valid_jpeg(client: TestClient):
     # Verify top3 schema
     assert len(data["top3"]) == 3
     assert data["needs_confirmation"] is True
-    assert data["model_version"] == "v2"
+    assert data["model_version"] == "v3"
 
     # Verify top prediction matches first element of top3
     assert data["prediction"] == data["top3"][0]["class"]
@@ -167,6 +170,89 @@ def test_predict_oversized_file(client: TestClient, monkeypatch):
     )
     assert response.status_code == 413
     assert "exceeds" in response.json()["detail"].lower()
+
+
+def test_predict_non_food_image_flagged(client: TestClient, monkeypatch):
+    """Test POST /predict flags non-food images with is_food=False and a clear message."""
+    from app.services import gemini_service
+
+    monkeypatch.setattr(
+        gemini_service,
+        "check_image_is_food",
+        lambda _img: (False, "red roses"),
+    )
+    img_bytes = create_test_image(format="JPEG", color="red")
+    response = client.post(
+        "/predict",
+        files={"file": ("roses.jpg", img_bytes, "image/jpeg")},
+    )
+    assert response.status_code == 200
+    data = response.json()
+    assert data["is_food"] is False
+    assert data["rejection_reason"] is not None
+    assert "not a food item" in data["rejection_reason"].lower()
+
+
+def test_predict_food_image_accepted(client: TestClient, monkeypatch):
+    """Test POST /predict marks confirmed food images with is_food=True."""
+    from app.services import gemini_service
+
+    monkeypatch.setattr(
+        gemini_service,
+        "check_image_is_food",
+        lambda _img: (True, "biryani"),
+    )
+    img_bytes = create_test_image(format="JPEG", color="gold")
+    response = client.post(
+        "/predict",
+        files={"file": ("biryani.jpg", img_bytes, "image/jpeg")},
+    )
+    assert response.status_code == 200
+    data = response.json()
+    assert data["is_food"] is True
+    assert data["is_supported_dish"] is True
+    assert data["rejection_reason"] is None
+
+
+def test_predict_untrained_food_rejected(client: TestClient, monkeypatch):
+    """Test POST /predict rejects edible foods outside the 36 trained Pakistani classes."""
+    from app.services import gemini_service
+
+    monkeypatch.setattr(
+        gemini_service,
+        "check_image_is_food",
+        lambda _img: (True, False, "pizza"),
+    )
+    img_bytes = create_test_image(format="JPEG", color="orange")
+    response = client.post(
+        "/predict",
+        files={"file": ("pizza.jpg", img_bytes, "image/jpeg")},
+    )
+    assert response.status_code == 200
+    data = response.json()
+    assert data["is_food"] is False
+    assert data["is_supported_dish"] is False
+    assert data["detected_subject"] == "pizza"
+    assert data["rejection_reason"] is not None
+    assert "pizza" in data["rejection_reason"].lower()
+    assert "36 pakistani dishes" in data["rejection_reason"].lower()
+
+
+def test_predict_offline_ood_rejects_flat_and_blank_images(client: TestClient, monkeypatch):
+    """Test offline OOD fallback rejects uniform/solid images even if softmax spikes."""
+    from app.services import gemini_service
+
+    monkeypatch.setattr(gemini_service, "check_image_is_food", lambda _img: None)
+    img_bytes = create_test_image(format="JPEG", color="black")
+    response = client.post(
+        "/predict",
+        files={"file": ("black.jpg", img_bytes, "image/jpeg")},
+    )
+    assert response.status_code == 200
+    data = response.json()
+    assert data["is_food"] is False
+    assert data["is_supported_dish"] is False
+    assert data["rejection_reason"] is not None
 
 
 def test_root_endpoint(client: TestClient):

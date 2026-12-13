@@ -38,7 +38,7 @@ class Settings(BaseSettings):
     }
 
     # Model input specifications
-    IMAGE_SIZE: tuple[int, int] = (224, 224)
+    IMAGE_SIZE: tuple[int, int] = (288, 288)
     NORM_MEAN: list[float] = [0.485, 0.456, 0.406]
     NORM_STD: list[float] = [0.229, 0.224, 0.225]
 
@@ -53,10 +53,10 @@ class Settings(BaseSettings):
             return fallback
         return primary
 
-    # Active model artifact filenames (Model V2 is active; Model V1 remains archived in backend/model/)
-    MODEL_WEIGHTS_FILENAME: str = "ghiza_efficientnet_b0_v2.pth"
-    MODEL_CLASSES_FILENAME: str = "food_classes_v2.json"
-    MODEL_METADATA_FILENAME: str = "model_metadata_v2.json"
+    # Active model artifact filenames (Model V3 ConvNeXt-Tiny is active; V1 & V2 remain archived in backend/model/)
+    MODEL_WEIGHTS_FILENAME: str = "ghiza_convnext_tiny_v3.pth"
+    MODEL_CLASSES_FILENAME: str = "food_classes_v3.json"
+    MODEL_METADATA_FILENAME: str = "model_metadata_v3.json"
 
     @property
     def weights_path(self) -> Path:

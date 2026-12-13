@@ -39,3 +39,12 @@ scratch/
 GhizaOSehat_Master_Handoff.md
 notebooks/
 scripts/
+
+# Standalone Vercel landing page (kept separate from app repo)
+landing-page/
+
+# Large model weights (>100MB GitHub limit; fetched & SHA256-verified in backend/Dockerfile)
+backend/model/ghiza_convnext_tiny_v3.pth
+
+# Raw third-party dataset images used offline for Model V3 training
+model_v3_improvement/extra_datasets/Foodies_Challenge_Dataset/

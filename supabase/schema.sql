@@ -35,18 +35,26 @@ security definer set search_path = ''
 as $$
 declare
   v_lang text;
+  v_name text;
 begin
   v_lang := coalesce(nullif(trim(new.raw_user_meta_data ->> 'preferred_language'), ''), 'en');
   if v_lang not in ('en', 'ur', 'roman_ur') then
     v_lang := 'en';
   end if;
 
+  v_name := left(
+    coalesce(
+      nullif(trim(new.raw_user_meta_data ->> 'display_name'), ''),
+      nullif(trim(new.raw_user_meta_data ->> 'full_name'), ''),
+      nullif(trim(new.raw_user_meta_data ->> 'name'), ''),
+      nullif(split_part(coalesce(new.email, ''), '@', 1), ''),
+      'User'
+    ),
+    120
+  );
+
   insert into public.profiles (id, display_name, preferred_language)
-  values (
-    new.id,
-    coalesce(nullif(trim(new.raw_user_meta_data ->> 'display_name'), ''), split_part(new.email, '@', 1)),
-    v_lang
-  )
+  values (new.id, v_name, v_lang)
   on conflict (id) do update
     set display_name = excluded.display_name,
         preferred_language = excluded.preferred_language;

@@ -48,6 +48,16 @@ class _HomeScreenState extends State<HomeScreen> {
   int _selectedIndex = 0;
   int _historyVersion = 0;
   int _weeklyVersion = 0;
+  int _scanResetToken = 0;
+
+  void _openScanTab({bool reset = true}) {
+    setState(() {
+      if (reset) {
+        _scanResetToken++;
+      }
+      _selectedIndex = 1;
+    });
+  }
 
   List<String> _classes = [];
   List<MealLog> _recentLogs = [];
@@ -568,6 +578,7 @@ class _HomeScreenState extends State<HomeScreen> {
             user: widget.user,
             mealService: widget.mealService,
             showAppBar: false,
+            resetToken: _scanResetToken,
             onPhotoScanned: (foodName, photoBytes) {
               if (photoBytes.length > 100 && mounted) {
                 setState(() {
@@ -603,7 +614,7 @@ class _HomeScreenState extends State<HomeScreen> {
             availableClasses: _classes,
             showAppBar: false,
             onLogsChanged: _onMealsMutated,
-            onScanMealTap: () => setState(() => _selectedIndex = 1),
+            onScanMealTap: () => _openScanTab(reset: true),
           ),
           WeeklySummaryScreen(
             key: ValueKey(_weeklyVersion),
@@ -612,7 +623,7 @@ class _HomeScreenState extends State<HomeScreen> {
             api: _api,
             preferredLanguage: currentLang.code,
             showAppBar: false,
-            onScanMealTap: () => setState(() => _selectedIndex = 1),
+            onScanMealTap: () => _openScanTab(reset: true),
           ),
           ChatScreen(
             api: _api,
@@ -723,7 +734,7 @@ class _HomeScreenState extends State<HomeScreen> {
                     selected: _selectedIndex == 1,
                     onTap: () {
                       Navigator.of(context).pop();
-                      setState(() => _selectedIndex = 1);
+                      _openScanTab(reset: true);
                     },
                   ),
                   _drawerNavItem(
@@ -754,34 +765,6 @@ class _HomeScreenState extends State<HomeScreen> {
                     },
                   ),
                   const Divider(height: 24),
-                  Padding(
-                    padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
-                    child: Text(
-                      s.languageTooltip,
-                      style: theme.textTheme.labelMedium?.copyWith(
-                        color: const Color(0xFF767B6E),
-                        fontWeight: FontWeight.w700,
-                      ),
-                    ),
-                  ),
-                  Padding(
-                    padding: const EdgeInsets.symmetric(horizontal: 12),
-                    child: Wrap(
-                      spacing: 8,
-                      runSpacing: 6,
-                      children: [
-                        for (final lang in AppLanguage.values)
-                          ChoiceChip(
-                            label: Text(lang.displayLabel),
-                            selected: lang == currentLang,
-                            onSelected: (_) {
-                              context.setAppLanguage(lang);
-                            },
-                          ),
-                      ],
-                    ),
-                  ),
-                  const SizedBox(height: 8),
                   ListTile(
                     shape: RoundedRectangleBorder(
                       borderRadius: BorderRadius.circular(14),
@@ -947,7 +930,7 @@ class _HomeScreenState extends State<HomeScreen> {
           HoverPop(
             scale: 1.15,
             child: GestureDetector(
-              onTap: () => setState(() => _selectedIndex = 1),
+              onTap: () => _openScanTab(reset: true),
               child: Column(
                 mainAxisSize: MainAxisSize.min,
                 children: [
