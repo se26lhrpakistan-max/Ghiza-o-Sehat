@@ -165,7 +165,7 @@ class ApiService {
   static const localUsbUrl = 'http://127.0.0.1:8000';
 
   static const cloudUrl =
-      'https://ghiza-o-sehat-api.lemonsmoke-4b97030b.uaenorth.azurecontainerapps.io';
+      'https://ghiza-o-sehat-api.kindcoast-f3b20d81.centralindia.azurecontainerapps.io';
 
   static const defaultUrl = String.fromEnvironment(
     'API_BASE_URL',
